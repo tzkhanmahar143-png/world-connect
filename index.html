@@ -220,8 +220,44 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 @media(max-width:390px){.chat-actions{gap:5px}.chat-actions button{min-width:55px}.chat-bubble{font-size:13px}}
 
 </style>
+
+<style>
+#authGate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#f7e7ff,#ffe6ef 55%,#fff3c8);overflow:auto}
+#authGate[hidden]{display:none!important}#authCard{width:min(100%,440px);background:#fff;border:1px solid #fff;border-radius:26px;padding:25px;box-shadow:0 18px 55px #59416a25}
+#authCard h1{margin:0 0 8px;color:#5c3ab7;font-size:27px}#authCard p{color:#71667d;font-size:14px;line-height:1.5}
+#authCard label{display:block;font-size:13px;font-weight:700;color:#584968;margin:13px 0 6px}
+#authCard input{width:100%;padding:13px;border:1px solid #e7dcef;border-radius:13px;font-size:15px;box-sizing:border-box}
+#authCard button{border:0;border-radius:13px;padding:13px 16px;font-weight:800;cursor:pointer}
+#authSubmit{width:100%;margin-top:18px;background:linear-gradient(120deg,#6557df,#e56eaa);color:#fff}
+#authSwitch{width:100%;margin-top:9px;background:#f2edff;color:#5c48a4}
+#authMessage{min-height:20px;margin-top:12px;color:#a02c67;font-size:13px;overflow-wrap:anywhere}
+#authUserBar{position:sticky;top:0;z-index:20;background:#fff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;border-bottom:1px solid #f0ddeb}
+#authUserBar button{border:0;border-radius:10px;padding:8px 11px;background:#f1eaff;color:#5d49a3;font-weight:700}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+
+<div id="authGate">
+ <div id="authCard">
+  <div style="font-size:42px;text-align:center">🌍</div>
+  <h1>World Connect</h1>
+  <p id="authIntro">Create your account and connect with people around the world.</p>
+  <form id="authForm">
+   <div id="nameField"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="Enter your name"></div>
+   <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+   <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+   <button id="authSubmit" type="submit">Create account</button>
+  </form>
+  <button id="authSwitch" type="button">Already have an account? Sign in</button>
+  <div id="authMessage" role="status"></div>
+ </div>
+</div>
+<div id="appShell" hidden>
+ <div id="authUserBar"><span id="signedInLabel">Signed in</span><button id="signOutButton" type="button">Sign out</button></div>
+
 
 <div class="top-hero">
  <div class="topline">
@@ -366,6 +402,22 @@ fa:{welcomeTitle:"به ورلد کانکت خوش آمدید! 👋",welcomeSubti
 };
 function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations.en;Object.keys(t).forEach(k=>{const n=document.getElementById(k);if(n)n.textContent=t[k]});const s=document.getElementById('peopleSearch');if(s)s.placeholder=t.search;document.documentElement.lang=lang;document.documentElement.dir=['ur','ar','fa'].includes(lang)?'rtl':'ltr';try{localStorage.setItem('wc-language',lang)}catch(e){}}
 (function(){let lang='en';try{lang=localStorage.getItem('wc-language')||'en'}catch(e){}const p=document.getElementById('languagePicker');if(p)p.value=worldTranslations[lang]?lang:'en';changeLanguage(p?p.value:'en')})();
+</script>
+</div>
+<script>
+(function(){
+ const firebaseConfig={apiKey:'AIzaSyB-qqwCPoRCZTnKZbDYLwMW2_zmGT8zTq8',authDomain:'world-connect-b1f93.firebaseapp.com',projectId:'world-connect-b1f93',storageBucket:'world-connect-b1f93.firebasestorage.app',messagingSenderId:'884873372065',appId:'1:884873372065:web:a4d215952fbed82122ebe0',measurementId:'G-CNFPZ4XQLR'};
+ const gate=document.getElementById('authGate'),shell=document.getElementById('appShell'),form=document.getElementById('authForm'),msg=document.getElementById('authMessage'),nameField=document.getElementById('nameField'),intro=document.getElementById('authIntro'),submit=document.getElementById('authSubmit'),switchBtn=document.getElementById('authSwitch');
+ let isRegister=true;
+ function message(t){msg.textContent=t}
+ function setMode(register){isRegister=register;nameField.hidden=!register;document.getElementById('authName').required=register;submit.textContent=register?'Create account':'Sign in';switchBtn.textContent=register?'Already have an account? Sign in':"New to World Connect? Create account";intro.textContent=register?'Create your account and connect with people around the world.':'Sign in to continue to World Connect.';message('')}
+ try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig)}catch(e){message('Firebase could not start: '+e.message);return}
+ const auth=firebase.auth(),db=firebase.firestore();
+ switchBtn.addEventListener('click',()=>setMode(!isRegister));
+ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
+ auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
+ document.getElementById('signOutButton').addEventListener('click',()=>auth.signOut());
+})();
 </script>
 </body>
                       </html>
