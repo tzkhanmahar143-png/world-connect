@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // Signed-in members can discover profiles. Only the account owner can change their profile.
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Messages, stories, reports and other collections remain denied until
+    // their membership and ownership rules are implemented.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
