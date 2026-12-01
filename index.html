@@ -150,7 +150,7 @@ body{margin:0;padding-bottom:100px;background:#fff4f8;color:#24152d;font-family:
 .topline{display:flex;align-items:center;gap:12px}
 .menu-mark{font-size:30px;font-weight:800;line-height:1}
 .top-brand{display:flex;align-items:center;gap:10px;flex:1}
-.top-globe{font-size:48px;filter:drop-shadow(0 3px 4px #7b266a55)}
+.top-globe{display:block;width:54px;height:54px;flex:none;object-fit:contain;border-radius:50%;background:#fff;padding:3px;filter:drop-shadow(0 3px 4px #7b266a55)}
 .top-brand h2{margin:0;font-size:clamp(22px,5vw,32px);font-style:italic;font-weight:900;letter-spacing:-1px;color:white}
 .top-brand small{display:block;font-size:13px;font-weight:700;margin-top:2px}
 .top-community{width:66px;height:66px;flex:none;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd6e8,#ffe77a);font-size:27px}
@@ -226,7 +226,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <div class="top-hero">
  <div class="topline">
   <div class="menu-mark" aria-label="Menu">☰</div>
-  <div class="top-brand"><div class="top-globe">🌎</div><div><h2>World Connect</h2><small>Connect the World ❤️</small></div></div>
+  <div class="top-brand"><img class="top-globe" src="512.png" alt="World Connect logo"><div><h2>World Connect</h2><small>Connect the World ❤️</small></div></div>
   <div class="top-community" title="Global community">👨‍👩‍👧‍👦</div>
   <select id="languagePicker" aria-label="Choose language" onchange="changeLanguage(this.value)" style="max-width:82px;border:1px solid #ffffffaa;border-radius:12px;background:#ffffffed;padding:8px 5px;color:#7b2860;font-weight:700;font-size:11px"><option value="en">🌐 EN</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">ES</option><option value="fr">FR</option><option value="zh">中文</option><option value="pt">PT</option><option value="ru">RU</option><option value="bn">বাংলা</option><option value="tr">TR</option><option value="id">ID</option><option value="de">DE</option><option value="fa">فارسی</option></select>
  </div>
