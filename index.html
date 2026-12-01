@@ -96,6 +96,19 @@ button:active,.tile:active{transform:scale(.97)}
 #recordStatus{font-size:13px;color:#b32f69;font-weight:700;min-height:20px}
 @media(min-width:650px){.media-studio{max-width:600px;left:50%;right:auto;transform:translateX(-50%);width:100%;box-shadow:0 0 0 100vmax #0007}}
 
+
+/* Cute pink-and-yellow chat attachment panel */
+.attachment-area{margin:16px 0;background:linear-gradient(135deg,#fff0f7,#fff8d9);border:1px solid #ffe0a3;border-radius:22px;padding:15px;box-shadow:0 8px 22px #e8a8c51c}
+.attachment-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.attachment-top strong{font-size:15px;color:#75405d}
+.attach-main{border:0;border-radius:17px;padding:12px 17px;background:linear-gradient(120deg,#f178b2,#ffd35b);color:#63354e;font-weight:800;box-shadow:0 5px 13px #e9a6bf55;cursor:pointer}
+.attach-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}
+.attach-option{border:1px solid #ffe1b1;border-radius:15px;background:#fffdf8;padding:11px 5px;color:#73516a;font-size:11px;font-weight:700;cursor:pointer}
+.attach-option span{display:block;font-size:22px;margin-bottom:5px}
+.attach-preview{display:none;margin-top:12px;padding:10px;border-radius:13px;background:#fff;overflow-wrap:anywhere;color:#6e5870;font-size:12px}
+.attach-preview img,.attach-preview video{display:block;max-width:100%;max-height:180px;margin-top:8px;border-radius:10px}
+@media(max-width:390px){.attach-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* World Connect modern visual refresh */
 :root{color-scheme:light;--ink:#18213b;--muted:#68738d;--violet:#6657e8;--pink:#ed6ca8;--line:#e9eaf5;--surface:rgba(255,255,255,.88)}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 8% 0%,#e5e3ff 0,transparent 36%),radial-gradient(ellipse at 100% 28%,#ffe3ef 0,transparent 32%),linear-gradient(180deg,#f7f8ff,#f4f6fc 60%,#fff8fb);padding-bottom:92px}
@@ -208,6 +221,17 @@ nav button{font:600 11px/1.3 inherit;color:#737b99;min-width:55px}nav span{font-
 <section class="media-studio" id="communicationPanel">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Messages</h2></div>
  <div class="preview-wrap"><div class="preview-placeholder"><div style="font-size:48px">💬</div><strong id="communicationHeading">World Connect Messages</strong><p>Chat and calling need a secure online account and server connection.</p></div></div>
+ <div class="attachment-area">
+  <div class="attachment-top"><strong>💗 Share something lovely</strong><button class="attach-main" type="button" onclick="document.getElementById('chatFilePicker').click()">＋ Attach</button></div>
+  <div class="attach-options">
+   <button class="attach-option" type="button" onclick="pickChatFile('image/*')"><span>🖼️</span>Photos</button>
+   <button class="attach-option" type="button" onclick="pickChatFile('video/*')"><span>🎬</span>Videos</button>
+   <button class="attach-option" type="button" onclick="pickChatFile('*/*')"><span>📎</span>Files</button>
+   <button class="attach-option" type="button" onclick="pickChatFile('image/*',true)"><span>📷</span>Camera</button>
+  </div>
+  <input id="chatFilePicker" type="file" hidden onchange="previewChatAttachment(event)">
+  <div id="chatAttachmentPreview" class="attach-preview" aria-live="polite"></div>
+ </div>
  <div class="studio-note">This is a preview screen. Live message delivery and audio/video calls are not active yet; they require user accounts, a messaging database, and call-signalling service.</div>
 </section><nav>
  <button onclick="demo('Home')"><span>🏠</span>Home</button>
@@ -236,6 +260,9 @@ function startRecording(){if(!cameraStream){el('recordStatus').textContent='Firs
 function downloadMedia(blob,name){if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function savePhoto(){downloadMedia(photoBlob,'world-connect-photo.jpg')}
 function saveVideo(){downloadMedia(videoBlob,videoBlob&&videoBlob.type.includes('mp4')?'world-connect-video.mp4':'world-connect-video.webm')}
+let chatAttachmentUrl=null;
+function pickChatFile(type,camera=false){const p=el('chatFilePicker');p.accept=type;if(camera)p.setAttribute('capture','environment');else p.removeAttribute('capture');p.click()}
+function previewChatAttachment(event){const f=event.target.files&&event.target.files[0],box=el('chatAttachmentPreview');if(!f)return;if(chatAttachmentUrl)URL.revokeObjectURL(chatAttachmentUrl);chatAttachmentUrl=URL.createObjectURL(f);box.style.display='block';box.textContent='Selected: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=chatAttachmentUrl;img.alt='Selected attachment preview';box.appendChild(img)}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=chatAttachmentUrl;v.controls=true;box.appendChild(v)}const note=document.createElement('div');note.style.marginTop='7px';note.textContent='Preview only: sending attachments will work after secure chat service is connected.';box.appendChild(note);event.target.value=''}
 function demo(name){if(name==='Camera'||name==='Videos'){openStudio();return}if(name==='Messages'||name==='Calls'){openCommunication(name);return}alert(name+' section is being prepared.')}
 </script>
 
