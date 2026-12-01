@@ -1,24 +1,28 @@
 {
+  "id": "https://tzkhanmahar143-png.github.io/world-connect/",
   "name": "World Connect",
   "short_name": "World Connect",
   "description": "Connect the World",
-  "start_url": "/world-connect/",
-  "scope": "/world-connect/",
+  "start_url": "https://tzkhanmahar143-png.github.io/world-connect/",
+  "scope": "https://tzkhanmahar143-png.github.io/world-connect/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#FFF4CC",
   "theme_color": "#F8BBD0",
   "dir": "ltr",
   "lang": "en",
   "icons": [
     {
-      "src": "/world-connect/192.png",
+      "src": "https://tzkhanmahar143-png.github.io/world-connect/192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/world-connect/512.png",
+      "src": "https://tzkhanmahar143-png.github.io/world-connect/512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
