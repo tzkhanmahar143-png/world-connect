@@ -194,6 +194,31 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 .story-upload{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
 .story-add .avatar{background:linear-gradient(135deg,#ffe2ef,#fff0a8);color:#e60082;font-size:36px}
 
+
+/* One-to-one chat interface */
+.chat-person{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:1px solid #f6d2e2;border-radius:17px;margin-bottom:10px}
+.chat-person-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd8eb,#fff0a8);font-size:25px}
+.chat-person small{display:block;color:#8b7183;font-size:11px;margin-top:3px}
+.chat-actions{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px}
+.chat-actions button{flex:none;min-width:62px;border:1px solid #f4c8dc;border-radius:14px;background:#fff4f9;color:#9c2869;padding:9px 8px;font-size:20px}
+.chat-actions small{display:block;font-size:10px;font-weight:700;margin-top:3px}
+.chat-messages{height:min(34vh,330px);min-height:190px;overflow:auto;background:linear-gradient(150deg,#fff8fc,#fff9e8);border:1px solid #f6d9e7;border-radius:18px;padding:13px;margin:4px 0 10px}
+.chat-date{text-align:center;color:#a58b9b;font-size:11px;margin:2px 0 12px}
+.chat-bubble{max-width:82%;padding:10px 13px;border-radius:16px;margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+.chat-bubble small{display:block;font-size:10px;opacity:.65;margin-top:5px}
+.chat-bubble.sent{margin-left:auto;background:linear-gradient(130deg,#ffd7e9,#fff0b9);color:#60314d;border-bottom-right-radius:5px}
+.chat-bubble.received{background:white;color:#514050;border:1px solid #f3e5ed;border-bottom-left-radius:5px}
+.chat-bubble img{display:block;max-width:100%;max-height:150px;border-radius:10px;margin-top:5px}
+.sticker-tray{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#fff0f7;border:1px solid #f5c9dd;border-radius:15px;margin:7px 0}
+.sticker-tray button{border:0;border-radius:12px;background:#fff;padding:7px 10px;font-size:25px}
+.chat-compose{display:flex;align-items:center;gap:6px;padding:8px;background:#fff;border:1px solid #f1c9dc;border-radius:18px}
+.chat-compose input{min-width:0;flex:1;border:0;outline:0;font:inherit;font-size:14px}
+.chat-tool,.chat-send{flex:none;border:0;border-radius:12px;padding:8px;background:#fff0f7;color:#a42c70;font-size:19px}
+.chat-send{background:linear-gradient(135deg,#f27bb5,#ffcf55);color:#fff;font-weight:900}
+.chat-audio-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:11px;color:#8b7183}
+.chat-audio-row .attach-main{padding:10px 12px}
+@media(max-width:390px){.chat-actions{gap:5px}.chat-actions button{min-width:55px}.chat-bubble{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -241,28 +266,32 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  <div class="studio-note">Camera and microphone permissions are requested only when you tap Open Camera. Media is processed on this device. Saving downloads the file; on some Android phones you may need to move it from Downloads to Gallery.</div>
 </section>
 <section class="media-studio" id="communicationPanel">
- <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Messages</h2></div>
- <div class="preview-wrap"><div class="preview-placeholder"><div style="font-size:48px">💬</div><strong id="communicationHeading">World Connect Messages</strong><p>Chat and calling need a secure online account and server connection.</p></div></div>
- <div class="call-options" id="callOptions">
-  <h3 style="margin:0 0 10px;color:#a9005f">📞 Stay connected</h3>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-   <button class="attach-main" type="button" onclick="startCall('audio')">📞 Voice Call</button>
-   <button class="attach-main" type="button" onclick="startCall('video')">🎥 Video Call</button>
-  </div>
-  <p style="font-size:12px;color:#806b79;margin:10px 2px 0">Video calling is an essential World Connect feature. Live calls will activate after secure calling service is connected.</p>
+ <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Chat</h2><span style="color:#20a46b;font-size:12px;font-weight:800">● Online demo</span></div>
+ <div class="chat-person"><div class="chat-person-avatar">🌍</div><div><strong id="communicationHeading">World Connect Chat</strong><small>Private conversation preview</small></div></div>
+ <div class="chat-actions">
+  <button onclick="startCall('audio')">📞<small>Audio</small></button>
+  <button onclick="startCall('video')">🎥<small>Video</small></button>
+  <button onclick="toggleStickerTray()">😊<small>Stickers</small></button>
+  <button onclick="pickChatFile('image/*')">🖼️<small>Photo</small></button>
+  <button onclick="pickChatFile('*/*')">📎<small>Document</small></button>
  </div>
- <div class="attachment-area">
-  <div class="attachment-top"><strong>💗 Share something lovely</strong><button class="attach-main" type="button" onclick="document.getElementById('chatFilePicker').click()">＋ Attach</button></div>
-  <div class="attach-options">
-   <button class="attach-option" type="button" onclick="pickChatFile('image/*')"><span>🖼️</span>Photos</button>
-   <button class="attach-option" type="button" onclick="pickChatFile('video/*')"><span>🎬</span>Videos</button>
-   <button class="attach-option" type="button" onclick="pickChatFile('*/*')"><span>📎</span>Files</button>
-   <button class="attach-option" type="button" onclick="pickChatFile('image/*',true)"><span>📷</span>Camera</button>
-  </div>
-  <input id="chatFilePicker" type="file" hidden onchange="previewChatAttachment(event)">
-  <div id="chatAttachmentPreview" class="attach-preview" aria-live="polite"></div>
+ <div class="chat-messages" id="chatMessages" aria-live="polite">
+  <div class="chat-date">Today</div><div class="chat-bubble received">Welcome to World Connect! 💗<small>Demo message</small></div>
  </div>
- <div class="studio-note">This is a preview screen. Live message delivery and audio/video calls are not active yet; they require user accounts, a messaging database, and call-signalling service.</div>
+ <div class="sticker-tray" id="stickerTray" hidden>
+  <button onclick="sendSticker('❤️')">❤️</button><button onclick="sendSticker('😍')">😍</button><button onclick="sendSticker('🥰')">🥰</button><button onclick="sendSticker('😂')">😂</button><button onclick="sendSticker('👏')">👏</button><button onclick="sendSticker('🌹')">🌹</button><button onclick="sendSticker('🎉')">🎉</button><button onclick="sendSticker('🤗')">🤗</button>
+ </div>
+ <div class="chat-compose">
+  <button class="chat-tool" onclick="toggleStickerTray()" aria-label="Stickers">😊</button>
+  <input id="chatMessageInput" type="text" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+  <button class="chat-tool" onclick="pickChatFile('image/*')" aria-label="Photo">🖼️</button>
+  <button class="chat-tool" onclick="pickChatFile('*/*')" aria-label="Document">📎</button>
+  <button class="chat-send" onclick="sendChatMessage()">➤</button>
+ </div>
+ <div class="chat-audio-row"><button class="attach-main" id="audioMessageButton" onclick="toggleAudioMessage()">🎙️ Record voice message</button><span id="audioMessageStatus">Voice message preview</span></div>
+ <input id="chatFilePicker" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx" hidden onchange="previewChatAttachment(event)">
+ <div id="chatAttachmentPreview" class="attach-preview" aria-live="polite"></div>
+ <div class="studio-note">Demo mode: messages, stickers and selected attachments appear only on this device. Real delivery, private conversations and live calls need secure accounts, cloud storage, a messaging server and WebRTC calling.</div>
 </section><nav>
  <button onclick="demo('Home')"><span>🏠</span>Home</button>
  <button onclick="demo('Videos')"><span>▣</span>Videos</button>
@@ -280,6 +309,12 @@ function createLocalStory(event){const file=event.target.files&&event.target.fil
 function openMyStory(){if(!localStoryUrl)return;const card=el('storyCard');card.querySelectorAll('img,video').forEach(n=>n.remove());let media;if(localStoryKind==='video'){media=document.createElement('video');media.controls=true;media.autoplay=true;media.playsInline=true}else{media=document.createElement('img');media.alt='Your story preview'}media.src=localStoryUrl;card.insertBefore(media,el('storyCaption'));el('storyCaption').textContent='Your Story · Local preview only';el('storyViewer').classList.add('open')}
 function showStoryDemo(label){alert(label+' stories will appear here when real user accounts and story sharing are connected.')}
 function closeStoryViewer(){el('storyViewer').classList.remove('open');const v=el('storyCard').querySelector('video');if(v)v.pause()}
+let audioMessageRecorder=null,audioMessageChunks=[],audioMessageStream=null;
+function addChatBubble(content,kind='sent'){const box=el('chatMessages'),b=document.createElement('div');b.className='chat-bubble '+kind;if(content instanceof Node)b.appendChild(content);else b.textContent=content;const meta=document.createElement('small');meta.textContent='Local preview · just now';b.appendChild(meta);box.appendChild(b);box.scrollTop=box.scrollHeight}
+function sendChatMessage(){const input=el('chatMessageInput'),value=input.value.trim();if(!value)return;addChatBubble(value);input.value=''}
+function sendSticker(sticker){addChatBubble(sticker);el('stickerTray').hidden=true}
+function toggleStickerTray(){el('stickerTray').hidden=!el('stickerTray').hidden}
+async function toggleAudioMessage(){const btn=el('audioMessageButton');if(audioMessageRecorder&&audioMessageRecorder.state==='recording'){audioMessageRecorder.stop();btn.textContent='🎙️ Record voice message';return}try{audioMessageStream=await navigator.mediaDevices.getUserMedia({audio:true});audioMessageChunks=[];audioMessageRecorder=new MediaRecorder(audioMessageStream);audioMessageRecorder.ondataavailable=e=>{if(e.data.size)audioMessageChunks.push(e.data)};audioMessageRecorder.onstop=()=>{const blob=new Blob(audioMessageChunks,{type:audioMessageRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),audio=document.createElement('audio');audio.controls=true;audio.src=url;addChatBubble(audio);audioMessageStream.getTracks().forEach(t=>t.stop());el('audioMessageStatus').textContent='Voice recording ready · local preview'};audioMessageRecorder.start();btn.textContent='⏹ Stop recording';el('audioMessageStatus').textContent='Recording…'}catch(e){el('audioMessageStatus').textContent='Microphone permission needed or recording unavailable'}}
 function startCall(kind){const label=kind==='video'?'Video Call':'Voice Call';alert(label+' option is ready in the interface. Live calling needs secure user accounts, a call-signalling server, and WebRTC connection; this service is not connected yet.')}
 function openStudio(){el('mediaStudio').classList.add('open');el('communicationPanel').classList.remove('open')}
 function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
@@ -298,7 +333,7 @@ function savePhoto(){downloadMedia(photoBlob,'world-connect-photo.jpg')}
 function saveVideo(){downloadMedia(videoBlob,videoBlob&&videoBlob.type.includes('mp4')?'world-connect-video.mp4':'world-connect-video.webm')}
 let chatAttachmentUrl=null;
 function pickChatFile(type,camera=false){const p=el('chatFilePicker');p.accept=type;if(camera)p.setAttribute('capture','environment');else p.removeAttribute('capture');p.click()}
-function previewChatAttachment(event){const f=event.target.files&&event.target.files[0],box=el('chatAttachmentPreview');if(!f)return;if(chatAttachmentUrl)URL.revokeObjectURL(chatAttachmentUrl);chatAttachmentUrl=URL.createObjectURL(f);box.style.display='block';box.textContent='Selected: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=chatAttachmentUrl;img.alt='Selected attachment preview';box.appendChild(img)}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=chatAttachmentUrl;v.controls=true;box.appendChild(v)}const note=document.createElement('div');note.style.marginTop='7px';note.textContent='Preview only: sending attachments will work after secure chat service is connected.';box.appendChild(note);event.target.value=''}
+function previewChatAttachment(event){const f=event.target.files&&event.target.files[0],box=el('chatAttachmentPreview');if(!f)return;box.style.display='block';box.innerHTML='';const label=document.createElement('div');label.textContent='Selected: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';box.appendChild(label);if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='Selected photo';box.appendChild(img);const bubbleImg=img.cloneNode();addChatBubble(bubbleImg)}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;box.appendChild(v);addChatBubble('🎬 Video selected: '+f.name)}else{addChatBubble('📎 Document selected: '+f.name)}const note=document.createElement('div');note.style.marginTop='7px';note.textContent='Local preview only — this file has not been sent to another user.';box.appendChild(note);event.target.value=''}
 function demo(name){if(name==='Camera'||name==='Videos'){openStudio();return}if(name==='Messages'||name==='Calls'){openCommunication(name);return}alert(name+' section is being prepared.')}
 </script>
 
