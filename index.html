@@ -142,43 +142,44 @@ nav button{font:600 11px/1.3 inherit;color:#737b99;min-width:55px}nav span{font-
    <small>Connect the World</small>
   </div>
  </div>
+ <select id="languagePicker" aria-label="Choose language" onchange="changeLanguage(this.value)" style="max-width:118px;border:1px solid #e5e2f5;border-radius:14px;background:#fff;padding:10px 8px;color:#514b86;font-weight:700;font-size:12px;box-shadow:0 4px 14px #303b6c0d"><option value="en">🌐 English</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">中文</option><option value="pt">Português</option><option value="ru">Русский</option><option value="bn">বাংলা</option><option value="tr">Türkçe</option><option value="id">Indonesia</option><option value="de">Deutsch</option><option value="fa">فارسی</option></select>
  <div class="community" title="Our global community">
   👩🏻‍🦰👨🏽‍🦱👵🏻👨🏻‍🦳👧🏽👨🏾
  </div>
 </header>
 
 <section class="welcome">
- <h1>Welcome to World Connect! 👋</h1>
- <p>Meet people. Share moments. Connect worldwide.</p>
+ <h1 id="welcomeTitle">Welcome to World Connect! 👋</h1>
+ <p id="welcomeSubtitle">Meet people. Share moments. Connect worldwide.</p>
 </section>
 
 <div class="search">
- 🔎 <input type="search" placeholder="Search people around the world...">
+ 🔎 <input id="peopleSearch" type="search" placeholder="Search people around the world...">
 </div>
 
 <div class="banner">
  <div style="font-size:40px">🌎</div>
- <h2>One World, One Family</h2>
- <p>Make friends across the world!</p>
+ <h2 id="bannerTitle">One World, One Family</h2>
+ <p id="bannerSubtitle">Make friends across the world!</p>
 </div>
 
-<h3 class="section">Explore World Connect</h3>
+<h3 class="section" id="exploreTitle">Explore World Connect</h3>
 <div class="tiles">
  <div class="tile" onclick="openStudio()">
-  <div class="emoji">📸</div><h3>Camera</h3><p>Capture your moments</p>
+  <div class="emoji">📸</div><h3 id="cameraTitle">Camera</h3><p id="cameraDesc">Capture your moments</p>
  </div>
  <div class="tile" onclick="openStudio()">
-  <div class="emoji">🎬</div><h3>Videos</h3><p>Watch and share videos</p>
+  <div class="emoji">🎬</div><h3 id="videosTitle">Videos</h3><p id="videosDesc">Watch and share videos</p>
  </div>
  <div class="tile" onclick="openCommunication('Messages')">
-  <div class="emoji">💬</div><h3>Messages</h3><p>Chat with friends</p>
+  <div class="emoji">💬</div><h3 id="messagesTitle">Messages</h3><p id="messagesDesc">Chat with friends</p>
  </div>
  <div class="tile" onclick="openCommunication('Calls')">
-  <div class="emoji">📞</div><h3>Calls</h3><p>Audio and video calls</p>
+  <div class="emoji">📞</div><h3 id="callsTitle">Calls</h3><p id="callsDesc">Audio and video calls</p>
  </div>
 </div>
 
-<h3 class="section">Stories</h3>
+<h3 class="section" id="storiesTitle">Stories</h3>
 <div class="stories">
  <div class="story"><div class="avatar">👨🏻</div>Your story</div>
  <div class="story"><div class="avatar">👩🏽</div>Friends</div>
@@ -187,7 +188,7 @@ nav button{font:600 11px/1.3 inherit;color:#737b99;min-width:55px}nav span{font-
  <div class="story"><div class="avatar">👩🏻</div>World</div>
 </div>
 
-<div class="notice">
+<div class="notice" id="privacyNotice">
  🔒 Your privacy matters. Block and report controls will be part of the full platform. Messages are not yet connected to a live chat service.
 </div>
 
@@ -246,6 +247,27 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.error("Service Worker registration failed:", error));
   });
 }
+</script>
+
+<script>
+const worldTranslations={
+en:{welcomeTitle:"Welcome to World Connect! 👋",welcomeSubtitle:"Meet people. Share moments. Connect worldwide.",search:"Search people around the world...",bannerTitle:"One World, One Family",bannerSubtitle:"Make friends across the world!",exploreTitle:"Explore World Connect",cameraTitle:"Camera",cameraDesc:"Capture your moments",videosTitle:"Videos",videosDesc:"Watch and share videos",messagesTitle:"Messages",messagesDesc:"Chat with friends",callsTitle:"Calls",callsDesc:"Audio and video calls",storiesTitle:"Stories"},
+ur:{welcomeTitle:"ورلڈ کنیکٹ میں خوش آمدید! 👋",welcomeSubtitle:"لوگوں سے ملیں، لمحات بانٹیں، دنیا سے جڑیں۔",search:"دنیا بھر میں لوگوں کو تلاش کریں...",bannerTitle:"ایک دنیا، ایک خاندان",bannerSubtitle:"دنیا بھر میں دوست بنائیں!",exploreTitle:"ورلڈ کنیکٹ دریافت کریں",cameraTitle:"کیمرہ",cameraDesc:"اپنے خوبصورت لمحات محفوظ کریں",videosTitle:"ویڈیوز",videosDesc:"ویڈیوز دیکھیں اور شیئر کریں",messagesTitle:"پیغامات",messagesDesc:"دوستوں سے چیٹ کریں",callsTitle:"کالز",callsDesc:"آڈیو اور ویڈیو کالز",storiesTitle:"اسٹوریز"},
+ar:{welcomeTitle:"مرحباً بك في وورلد كونيكت! 👋",welcomeSubtitle:"تعرّف على أشخاص وشارك اللحظات وتواصل حول العالم.",search:"ابحث عن أشخاص حول العالم...",bannerTitle:"عالم واحد، عائلة واحدة",bannerSubtitle:"كوّن صداقات حول العالم!",exploreTitle:"اكتشف وورلد كونيكت",cameraTitle:"الكاميرا",cameraDesc:"التقط لحظاتك",videosTitle:"الفيديوهات",videosDesc:"شاهد وشارك الفيديوهات",messagesTitle:"الرسائل",messagesDesc:"تحدث مع أصدقائك",callsTitle:"المكالمات",callsDesc:"مكالمات صوتية ومرئية",storiesTitle:"القصص"},
+hi:{welcomeTitle:"वर्ल्ड कनेक्ट में आपका स्वागत है! 👋",welcomeSubtitle:"लोगों से मिलें, पल साझा करें और दुनिया से जुड़ें।",search:"दुनिया भर में लोगों को खोजें...",bannerTitle:"एक दुनिया, एक परिवार",bannerSubtitle:"दुनिया भर में दोस्त बनाएं!",exploreTitle:"वर्ल्ड कनेक्ट देखें",cameraTitle:"कैमरा",cameraDesc:"अपने पल कैप्चर करें",videosTitle:"वीडियो",videosDesc:"वीडियो देखें और साझा करें",messagesTitle:"संदेश",messagesDesc:"दोस्तों से चैट करें",callsTitle:"कॉल",callsDesc:"ऑडियो और वीडियो कॉल",storiesTitle:"स्टोरीज़"},
+es:{welcomeTitle:"¡Bienvenido a World Connect! 👋",welcomeSubtitle:"Conoce gente, comparte momentos y conecta con el mundo.",search:"Buscar personas en todo el mundo...",bannerTitle:"Un mundo, una familia",bannerSubtitle:"¡Haz amigos en todo el mundo!",exploreTitle:"Explora World Connect",cameraTitle:"Cámara",cameraDesc:"Captura tus momentos",videosTitle:"Vídeos",videosDesc:"Mira y comparte vídeos",messagesTitle:"Mensajes",messagesDesc:"Chatea con amigos",callsTitle:"Llamadas",callsDesc:"Llamadas de audio y vídeo",storiesTitle:"Historias"},
+fr:{welcomeTitle:"Bienvenue sur World Connect ! 👋",welcomeSubtitle:"Rencontrez des gens, partagez des moments et connectez-vous.",search:"Rechercher des personnes dans le monde...",bannerTitle:"Un monde, une famille",bannerSubtitle:"Faites-vous des amis partout dans le monde !",exploreTitle:"Explorer World Connect",cameraTitle:"Caméra",cameraDesc:"Capturez vos moments",videosTitle:"Vidéos",videosDesc:"Regardez et partagez des vidéos",messagesTitle:"Messages",messagesDesc:"Discutez avec vos amis",callsTitle:"Appels",callsDesc:"Appels audio et vidéo",storiesTitle:"Stories"},
+zh:{welcomeTitle:"欢迎来到 World Connect！👋",welcomeSubtitle:"认识朋友，分享精彩瞬间，连接世界。",search:"搜索世界各地的人...",bannerTitle:"一个世界，一个大家庭",bannerSubtitle:"结交世界各地的朋友！",exploreTitle:"探索 World Connect",cameraTitle:"相机",cameraDesc:"记录美好瞬间",videosTitle:"视频",videosDesc:"观看并分享视频",messagesTitle:"消息",messagesDesc:"与朋友聊天",callsTitle:"通话",callsDesc:"语音和视频通话",storiesTitle:"动态"},
+pt:{welcomeTitle:"Bem-vindo ao World Connect! 👋",welcomeSubtitle:"Conheça pessoas, compartilhe momentos e conecte-se.",search:"Pesquisar pessoas pelo mundo...",bannerTitle:"Um mundo, uma família",bannerSubtitle:"Faça amigos pelo mundo!",exploreTitle:"Explorar World Connect",cameraTitle:"Câmera",cameraDesc:"Capture seus momentos",videosTitle:"Vídeos",videosDesc:"Assista e compartilhe vídeos",messagesTitle:"Mensagens",messagesDesc:"Converse com amigos",callsTitle:"Chamadas",callsDesc:"Chamadas de áudio e vídeo",storiesTitle:"Stories"},
+ru:{welcomeTitle:"Добро пожаловать в World Connect! 👋",welcomeSubtitle:"Знакомьтесь, делитесь моментами и общайтесь с миром.",search:"Найти людей по всему миру...",bannerTitle:"Один мир — одна семья",bannerSubtitle:"Заводите друзей по всему миру!",exploreTitle:"Откройте World Connect",cameraTitle:"Камера",cameraDesc:"Сохраняйте свои моменты",videosTitle:"Видео",videosDesc:"Смотрите и делитесь видео",messagesTitle:"Сообщения",messagesDesc:"Общайтесь с друзьями",callsTitle:"Звонки",callsDesc:"Аудио и видеозвонки",storiesTitle:"Истории"},
+bn:{welcomeTitle:"World Connect-এ স্বাগতম! 👋",welcomeSubtitle:"মানুষের সঙ্গে পরিচিত হন, মুহূর্ত ভাগ করুন, বিশ্বকে যুক্ত করুন।",search:"সারা বিশ্বের মানুষ খুঁজুন...",bannerTitle:"এক বিশ্ব, এক পরিবার",bannerSubtitle:"সারা বিশ্বে বন্ধু তৈরি করুন!",exploreTitle:"World Connect ঘুরে দেখুন",cameraTitle:"ক্যামেরা",cameraDesc:"আপনার মুহূর্ত ধারণ করুন",videosTitle:"ভিডিও",videosDesc:"ভিডিও দেখুন ও শেয়ার করুন",messagesTitle:"বার্তা",messagesDesc:"বন্ধুদের সঙ্গে চ্যাট করুন",callsTitle:"কল",callsDesc:"অডিও ও ভিডিও কল",storiesTitle:"স্টোরি"},
+tr:{welcomeTitle:"World Connect'e Hoş Geldiniz! 👋",welcomeSubtitle:"İnsanlarla tanışın, anlarınızı paylaşın ve dünyaya bağlanın.",search:"Dünyanın her yerinden insan ara...",bannerTitle:"Tek Dünya, Tek Aile",bannerSubtitle:"Dünyanın her yerinden arkadaş edin!",exploreTitle:"World Connect'i Keşfet",cameraTitle:"Kamera",cameraDesc:"Anılarınızı yakalayın",videosTitle:"Videolar",videosDesc:"Videoları izleyin ve paylaşın",messagesTitle:"Mesajlar",messagesDesc:"Arkadaşlarınızla sohbet edin",callsTitle:"Aramalar",callsDesc:"Sesli ve görüntülü aramalar",storiesTitle:"Hikâyeler"},
+id:{welcomeTitle:"Selamat datang di World Connect! 👋",welcomeSubtitle:"Temui orang baru, bagikan momen, dan terhubung ke seluruh dunia.",search:"Cari orang di seluruh dunia...",bannerTitle:"Satu Dunia, Satu Keluarga",bannerSubtitle:"Bertemanlah di seluruh dunia!",exploreTitle:"Jelajahi World Connect",cameraTitle:"Kamera",cameraDesc:"Abadikan momen Anda",videosTitle:"Video",videosDesc:"Tonton dan bagikan video",messagesTitle:"Pesan",messagesDesc:"Mengobrol dengan teman",callsTitle:"Panggilan",callsDesc:"Panggilan suara dan video",storiesTitle:"Cerita"},
+de:{welcomeTitle:"Willkommen bei World Connect! 👋",welcomeSubtitle:"Lerne Menschen kennen, teile Momente und verbinde dich weltweit.",search:"Menschen weltweit suchen...",bannerTitle:"Eine Welt, eine Familie",bannerSubtitle:"Finde Freunde auf der ganzen Welt!",exploreTitle:"World Connect entdecken",cameraTitle:"Kamera",cameraDesc:"Halte deine Momente fest",videosTitle:"Videos",videosDesc:"Videos ansehen und teilen",messagesTitle:"Nachrichten",messagesDesc:"Mit Freunden chatten",callsTitle:"Anrufe",callsDesc:"Audio- und Videoanrufe",storiesTitle:"Stories"},
+fa:{welcomeTitle:"به ورلد کانکت خوش آمدید! 👋",welcomeSubtitle:"با مردم آشنا شوید، لحظه‌ها را به اشتراک بگذارید و به جهان متصل شوید.",search:"جستجوی افراد در سراسر جهان...",bannerTitle:"یک جهان، یک خانواده",bannerSubtitle:"در سراسر جهان دوست پیدا کنید!",exploreTitle:"کاوش در ورلد کانکت",cameraTitle:"دوربین",cameraDesc:"لحظه‌های خود را ثبت کنید",videosTitle:"ویدیوها",videosDesc:"ویدیوها را تماشا و به اشتراک بگذارید",messagesTitle:"پیام‌ها",messagesDesc:"با دوستان گفتگو کنید",callsTitle:"تماس‌ها",callsDesc:"تماس صوتی و تصویری",storiesTitle:"استوری‌ها"}
+};
+function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations.en;Object.keys(t).forEach(k=>{const n=document.getElementById(k);if(n)n.textContent=t[k]});const s=document.getElementById('peopleSearch');if(s)s.placeholder=t.search;document.documentElement.lang=lang;document.documentElement.dir=['ur','ar','fa'].includes(lang)?'rtl':'ltr';try{localStorage.setItem('wc-language',lang)}catch(e){}}
+(function(){let lang='en';try{lang=localStorage.getItem('wc-language')||'en'}catch(e){}const p=document.getElementById('languagePicker');if(p)p.value=worldTranslations[lang]?lang:'en';changeLanguage(p?p.value:'en')})();
 </script>
 </body>
                       </html>
