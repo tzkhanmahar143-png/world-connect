@@ -1,0 +1,11 @@
+{
+  "name": "World Connect",
+  "short_name": "World Connect",
+  "description": "Connect the World",
+  "start_url": "/world-connect/",
+  "scope": "/world-connect/",
+  "display": "standalone",
+  "background_color": "#FFF4CC",
+  "theme_color": "#F8BBD0",
+  "icons": []
+}
