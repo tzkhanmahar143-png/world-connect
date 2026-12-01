@@ -83,6 +83,18 @@ nav{
 nav button{border:0;background:none;font-size:12px;color:#765c6c}
 nav span{display:block;font-size:22px;margin-bottom:3px}
 button:active,.tile:active{transform:scale(.97)}
+
+.media-studio{display:none;position:fixed;inset:0;z-index:30;background:#fff7fb;overflow:auto;padding:14px 14px 32px}
+.media-studio.open{display:block}.studio-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.studio-head h2{margin:0;font-size:21px}.studio-btn{border:0;border-radius:22px;padding:11px 15px;background:#e978a7;color:white;font-weight:700}
+.studio-btn.secondary{background:#f1dce5;color:#614657}.preview-wrap{background:#201923;border-radius:18px;overflow:hidden;min-height:230px;display:grid;place-items:center}
+#cameraPreview,#photoCanvas{width:100%;max-height:56vh;object-fit:contain;display:none}.preview-placeholder{color:#fff;text-align:center;padding:45px 18px}
+.filter-list{display:flex;gap:8px;overflow:auto;padding:12px 0}.filter-chip{white-space:nowrap;border:1px solid #e8bfd0;border-radius:20px;padding:9px 13px;background:white;color:#684b5c}
+.filter-chip.active{background:#e978a7;color:white}.studio-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.studio-actions .studio-btn{flex:1;min-width:115px}.studio-note{font-size:12px;line-height:1.5;color:#806b79;background:#fff;border-radius:12px;padding:11px;margin-top:12px}
+.media-result{width:100%;max-height:42vh;object-fit:contain;margin-top:12px;border-radius:14px;background:#211a22}
+#recordStatus{font-size:13px;color:#b32f69;font-weight:700;min-height:20px}
+@media(min-width:650px){.media-studio{max-width:600px;left:50%;right:auto;transform:translateX(-50%);width:100%;box-shadow:0 0 0 100vmax #0007}}
 </style>
 </head>
 <body>
@@ -117,16 +129,16 @@ button:active,.tile:active{transform:scale(.97)}
 
 <h3 class="section">Explore World Connect</h3>
 <div class="tiles">
- <div class="tile" onclick="demo('Camera')">
+ <div class="tile" onclick="openStudio()">
   <div class="emoji">📸</div><h3>Camera</h3><p>Capture your moments</p>
  </div>
- <div class="tile" onclick="demo('Videos')">
+ <div class="tile" onclick="openStudio()">
   <div class="emoji">🎬</div><h3>Videos</h3><p>Watch and share videos</p>
  </div>
- <div class="tile" onclick="demo('Messages')">
+ <div class="tile" onclick="openCommunication('Messages')">
   <div class="emoji">💬</div><h3>Messages</h3><p>Chat with friends</p>
  </div>
- <div class="tile" onclick="demo('Calls')">
+ <div class="tile" onclick="openCommunication('Calls')">
   <div class="emoji">📞</div><h3>Calls</h3><p>Audio and video calls</p>
  </div>
 </div>
@@ -144,18 +156,51 @@ button:active,.tile:active{transform:scale(.97)}
  🔒 Your privacy matters. Block and report controls will be part of the full platform. Messages are not yet connected to a live chat service.
 </div>
 
-<nav>
+
+<section class="media-studio" id="mediaStudio">
+ <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">← Back</button><h2>🎨 World Connect Studio</h2></div>
+ <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:48px">📸</div><strong>Your creative studio</strong><p>Start camera or choose a photo/video from your phone.</p></div></div>
+ <div class="filter-list">
+  <button class="filter-chip active" onclick="setFilter('none',this)">Original</button><button class="filter-chip" onclick="setFilter('grayscale(1)',this)">B&W</button><button class="filter-chip" onclick="setFilter('sepia(.75)',this)">Vintage</button><button class="filter-chip" onclick="setFilter('saturate(1.8)',this)">Vivid</button><button class="filter-chip" onclick="setFilter('contrast(1.25) brightness(1.08)',this)">Bright</button><button class="filter-chip" onclick="setFilter('hue-rotate(35deg) saturate(1.3)',this)">Warm</button>
+ </div>
+ <div class="studio-actions"><button class="studio-btn" onclick="startCamera()">📷 Open Camera</button><button class="studio-btn secondary" onclick="chooseMedia()">🖼️ Choose Media</button><button class="studio-btn secondary" onclick="takePhoto()">✨ Take Photo</button><button class="studio-btn secondary" id="recordButton" onclick="toggleRecording()">🎥 Record Video</button></div>
+ <input id="mediaPicker" type="file" accept="image/*,video/*" hidden onchange="loadChosenMedia(event)"><div id="recordStatus" role="status"></div>
+ <img id="photoResult" class="media-result" alt="Edited photo" hidden><video id="videoResult" class="media-result" controls playsinline hidden></video>
+ <div class="studio-actions"><button class="studio-btn" id="savePhotoButton" onclick="savePhoto()" disabled>⬇️ Save Photo</button><button class="studio-btn" id="saveVideoButton" onclick="saveVideo()" disabled>⬇️ Save Video</button></div>
+ <div class="studio-note">Camera and microphone permissions are requested only when you tap Open Camera. Media is processed on this device. Saving downloads the file; on some Android phones you may need to move it from Downloads to Gallery.</div>
+</section>
+<section class="media-studio" id="communicationPanel">
+ <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Messages</h2></div>
+ <div class="preview-wrap"><div class="preview-placeholder"><div style="font-size:48px">💬</div><strong id="communicationHeading">World Connect Messages</strong><p>Chat and calling need a secure online account and server connection.</p></div></div>
+ <div class="studio-note">This is a preview screen. Live message delivery and audio/video calls are not active yet; they require user accounts, a messaging database, and call-signalling service.</div>
+</section><nav>
  <button onclick="demo('Home')"><span>🏠</span>Home</button>
  <button onclick="demo('Explore')"><span>🌍</span>Explore</button>
- <button onclick="demo('Camera')"><span>📸</span>Camera</button>
+ <button onclick="openStudio()"><span>📸</span>Camera</button>
  <button onclick="demo('Messages')"><span>💬</span>Chats</button>
  <button onclick="demo('Profile')"><span>👤</span>Profile</button>
 </nav>
 
+
 <script>
-function demo(name){
- alert(name + " section is part of the World Connect prototype. Online services will be connected in the next development steps.");
-}
+let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null;
+const el=id=>document.getElementById(id);
+function openStudio(){el('mediaStudio').classList.add('open');el('communicationPanel').classList.remove('open')}
+function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
+function openCommunication(kind){el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
+function closeCommunication(){el('communicationPanel').classList.remove('open')}
+function setFilter(f,b){currentFilter=f;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));el('cameraPreview').style.filter=f;if(selectedImage)renderSelectedImage()}
+async function startCamera(){try{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready. Choose a filter or take a photo.'}catch(e){el('recordStatus').textContent='Camera permission denied or camera unavailable. Allow camera access and retry.'}}
+function takePhoto(){const v=el('cameraPreview');if(!cameraStream||!v.videoWidth){el('recordStatus').textContent='First tap Open Camera.';return}const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=v.videoWidth;c.height=v.videoHeight;ctx.filter=currentFilter;ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(v,0,0,c.width,c.height);ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';c.toBlob(b=>{if(!b)return;photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Photo ready. Tap Save Photo.'},'image/jpeg',.92)}
+function chooseMedia(){el('mediaPicker').click()}
+function loadChosenMedia(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(f.type.startsWith('image/')){selectedImage=f;renderSelectedImage()}else if(f.type.startsWith('video/')){videoBlob=f;el('videoResult').src=URL.createObjectURL(f);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordStatus').textContent='Video selected. Tap Save Video.'}else{el('recordStatus').textContent='Choose an image or video.'}e.target.value=''}
+function renderSelectedImage(){if(!selectedImage)return;const img=new Image();img.onload=()=>{const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=img.naturalWidth;c.height=img.naturalHeight;ctx.filter=currentFilter;ctx.drawImage(img,0,0,c.width,c.height);ctx.filter='none';c.style.display='block';el('cameraPreview').style.display='none';el('previewPlaceholder').style.display='none';c.toBlob(b=>{if(b){photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Filter applied. Tap Save Photo.'}},'image/jpeg',.92)};img.src=URL.createObjectURL(selectedImage)}
+function toggleRecording(){if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}startRecording()}
+function startRecording(){if(!cameraStream){el('recordStatus').textContent='First tap Open Camera.';return}try{const v=el('cameraPreview'),c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=v.videoWidth||720;c.height=v.videoHeight||1280;const stream=c.captureStream(24);cameraStream.getAudioTracks().forEach(t=>stream.addTrack(t));const draw=()=>{if(v.readyState>=2){ctx.save();ctx.filter=currentFilter;ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(v,0,0,c.width,c.height);ctx.restore()}if(mediaRecorder&&mediaRecorder.state==='recording')requestAnimationFrame(draw)};const mime=['video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recordedChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{videoBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'video/webm'});el('videoResult').src=URL.createObjectURL(videoBlob);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordButton').textContent='🎥 Record Video';el('recordStatus').textContent='Video ready. Tap Save Video.';stream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();draw();el('recordButton').textContent='⏹ Stop Recording';el('recordStatus').textContent='Recording… tap Stop Recording when finished.'}catch(e){el('recordStatus').textContent='Video recording is not supported by this browser.'}}
+function downloadMedia(blob,name){if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function savePhoto(){downloadMedia(photoBlob,'world-connect-photo.jpg')}
+function saveVideo(){downloadMedia(videoBlob,videoBlob&&videoBlob.type.includes('mp4')?'world-connect-video.mp4':'world-connect-video.webm')}
+function demo(name){if(name==='Camera'||name==='Videos'){openStudio();return}if(name==='Messages'||name==='Calls'){openCommunication(name);return}alert(name+' section is being prepared.')}
 </script>
 
 
