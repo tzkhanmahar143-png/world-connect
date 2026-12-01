@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffb6c9">
+<title>World Connect</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;color:#423343;
+ background:linear-gradient(145deg,#ffe0e9,#fff3c8);
+ min-height:100vh;padding-bottom:80px
+}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:17px 15px
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+ width:48px;height:48px;border-radius:50%;
+ background:white;display:grid;place-items:center;
+ font-size:28px;box-shadow:0 3px 12px #d99aaa
+}
+.brand h2{margin:0;font-size:20px}
+.brand small{color:#8d7181}
+.community{
+ width:62px;height:62px;border-radius:50%;
+ border:3px solid white;background:#ffcfdf;
+ display:flex;align-items:center;justify-content:center;
+ flex-wrap:wrap;overflow:hidden;font-size:24px;
+ box-shadow:0 3px 12px #d99aaa
+}
+.welcome{padding:8px 18px}
+.welcome h1{font-size:27px;margin:8px 0}
+.welcome p{color:#806b79;margin-top:5px}
+.search{
+ margin:15px 18px;background:white;border-radius:25px;
+ padding:14px 18px;box-shadow:0 3px 12px #e8c4ce
+}
+.search input{border:0;outline:0;width:85%;font-size:15px}
+.banner{
+ margin:15px 18px;padding:24px 15px;text-align:center;
+ border-radius:22px;color:white;
+ background:linear-gradient(120deg,#ed78a9,#f4b84f);
+ box-shadow:0 5px 15px #dba9b8
+}
+.banner h2{margin:5px;font-size:23px}
+.banner p{margin:8px 0 0}
+.section{margin:22px 18px 10px;font-size:19px}
+.tiles{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px;margin:12px 18px
+}
+.tile{
+ background:#ffffffd9;border-radius:18px;padding:18px 10px;
+ text-align:center;box-shadow:0 3px 12px #e7c5cf;
+ cursor:pointer
+}
+.tile .emoji{font-size:32px}
+.tile h3{margin:8px 0 3px;font-size:16px}
+.tile p{font-size:12px;color:#927d8a;margin:0}
+.stories{display:flex;gap:15px;overflow-x:auto;padding:10px 18px}
+.story{text-align:center;min-width:62px;font-size:12px}
+.story .avatar{
+ width:57px;height:57px;border-radius:50%;
+ background:linear-gradient(140deg,#ff9fc5,#ffe39a);
+ border:3px solid white;display:grid;place-items:center;
+ font-size:28px;margin:auto auto 5px
+}
+.notice{
+ margin:18px;padding:15px;background:#ffffffa8;
+ border-radius:16px;font-size:13px;color:#806b79
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ display:flex;justify-content:space-around;
+ background:white;padding:11px 3px;
+ box-shadow:0 -3px 15px #d9b9c5
+}
+nav button{border:0;background:none;font-size:12px;color:#765c6c}
+nav span{display:block;font-size:22px;margin-bottom:3px}
+button:active,.tile:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">🌍</div>
+  <div>
+   <h2>World Connect</h2>
+   <small>Connect the World</small>
+  </div>
+ </div>
+ <div class="community" title="Our global community">
+  👩🏻‍🦰👨🏽‍🦱👵🏻👨🏻‍🦳👧🏽👨🏾
+ </div>
+</header>
+
+<section class="welcome">
+ <h1>Welcome to World Connect! 👋</h1>
+ <p>Meet people. Share moments. Connect worldwide.</p>
+</section>
+
+<div class="search">
+ 🔎 <input type="search" placeholder="Search people around the world...">
+</div>
+
+<div class="banner">
+ <div style="font-size:40px">🌎</div>
+ <h2>One World, One Family</h2>
+ <p>Make friends across the world!</p>
+</div>
+
+<h3 class="section">Explore World Connect</h3>
+<div class="tiles">
+ <div class="tile" onclick="demo('Camera')">
+  <div class="emoji">📸</div><h3>Camera</h3><p>Capture your moments</p>
+ </div>
+ <div class="tile" onclick="demo('Videos')">
+  <div class="emoji">🎬</div><h3>Videos</h3><p>Watch and share videos</p>
+ </div>
+ <div class="tile" onclick="demo('Messages')">
+  <div class="emoji">💬</div><h3>Messages</h3><p>Chat with friends</p>
+ </div>
+ <div class="tile" onclick="demo('Calls')">
+  <div class="emoji">📞</div><h3>Calls</h3><p>Audio and video calls</p>
+ </div>
+</div>
+
+<h3 class="section">Stories</h3>
+<div class="stories">
+ <div class="story"><div class="avatar">👨🏻</div>Your story</div>
+ <div class="story"><div class="avatar">👩🏽</div>Friends</div>
+ <div class="story"><div class="avatar">👨🏾</div>People</div>
+ <div class="story"><div class="avatar">👵🏻</div>Family</div>
+ <div class="story"><div class="avatar">👩🏻</div>World</div>
+</div>
+
+<div class="notice">
+ 🔒 Your privacy matters. Block and report controls will be part of the full platform. Messages are not yet connected to a live chat service.
+</div>
+
+<nav>
+ <button onclick="demo('Home')"><span>🏠</span>Home</button>
+ <button onclick="demo('Explore')"><span>🌍</span>Explore</button>
+ <button onclick="demo('Camera')"><span>📸</span>Camera</button>
+ <button onclick="demo('Messages')"><span>💬</span>Chats</button>
+ <button onclick="demo('Profile')"><span>👤</span>Profile</button>
+</nav>
+
+<script>
+function demo(name){
+ alert(name + " section is part of the World Connect prototype. Online services will be connected in the next development steps.");
+}
+</script>
+
+</body>
+                      </html>
+  
