@@ -143,69 +143,77 @@ nav button{font:600 11px/1.3 inherit;color:#737b99;min-width:55px}nav span{font-
 @media(min-width:650px){.media-studio{border-radius:25px;top:3vh;bottom:3vh;max-height:94vh}}
 @media(max-width:649px){.banner{margin-left:18px;margin-right:18px}.section{padding-left:18px}.search{margin-left:18px;margin-right:18px}.notice{margin-left:18px;margin-right:18px}}
 
+
+/* Screenshot-inspired World Connect home screen */
+body{margin:0;padding-bottom:100px;background:#fff4f8;color:#24152d;font-family:Inter,system-ui,sans-serif}
+.top-hero{padding:16px 20px 18px;color:#fff;background:linear-gradient(115deg,#f00091 0%,#f45b9b 48%,#ffe52e 100%);border-radius:0 0 28px 28px;box-shadow:0 7px 22px #e65aa54a}
+.topline{display:flex;align-items:center;gap:12px}
+.menu-mark{font-size:30px;font-weight:800;line-height:1}
+.top-brand{display:flex;align-items:center;gap:10px;flex:1}
+.top-globe{font-size:48px;filter:drop-shadow(0 3px 4px #7b266a55)}
+.top-brand h2{margin:0;font-size:clamp(22px,5vw,32px);font-style:italic;font-weight:900;letter-spacing:-1px;color:white}
+.top-brand small{display:block;font-size:13px;font-weight:700;margin-top:2px}
+.top-community{width:66px;height:66px;flex:none;border:3px solid white;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd6e8,#ffe77a);font-size:27px}
+.top-hero .welcome{padding:14px 0 4px;margin:0}
+.top-hero .welcome h1{font-size:clamp(23px,5.3vw,31px);margin:4px 0;color:#fff;font-weight:900;letter-spacing:-.5px}
+.top-hero .welcome p{font-size:16px;color:#fff;margin:7px 0 10px}
+.top-hero .search{margin:12px 0 0;padding:12px 16px;border-radius:28px;background:#fff;color:#58366b;box-shadow:0 4px 14px #a72b7540}
+.top-hero .search input{width:85%;font-size:14px}
+.banner{display:flex;align-items:center;gap:12px;margin:16px 18px;padding:17px 14px;min-height:150px;text-align:left;color:#a9005f;background:linear-gradient(115deg,#ffe0ef,#fff1b7);border:1px solid #ffd1e3;border-radius:26px;box-shadow:0 5px 15px #db8eaf35}
+.banner>div:first-child{font-size:clamp(66px,19vw,105px)!important;line-height:1;flex:none}
+.banner h2{font-size:clamp(21px,5vw,31px);margin:0;font-style:italic;font-weight:900;color:#c00069}
+.banner p{font-size:clamp(12px,3.3vw,17px);font-weight:850;color:#46204f;margin:8px 0 0}
+.banner:after{content:"";display:none}
+.section{margin:19px 18px 8px;padding:0;font-size:21px;color:#211326}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:10px 18px;padding:0}
+.tile{padding:13px 4px 12px;border:1.5px solid #f5c5dc;border-radius:23px;background:linear-gradient(160deg,#fff,#fff0f8);box-shadow:0 4px 10px #d77ba42b;min-width:0}
+.tile .emoji{width:auto;height:auto;background:none;font-size:clamp(29px,8vw,43px);margin:0 auto 5px}
+.tile h3{font-size:clamp(11px,3.1vw,16px);margin:2px 0;color:#24152d;overflow-wrap:anywhere}
+.tile p{display:none}
+.stories{gap:12px;padding:8px 18px 15px}
+.story{min-width:82px;font-size:12px;color:#24152d;font-weight:750}
+.story .avatar{width:76px;height:76px;font-size:34px;border:4px solid white;outline:3px solid #ec3c9d;background:linear-gradient(145deg,#ffd4e8,#ffe88a);box-shadow:0 3px 9px #d47ca7}
+.story:first-child .avatar{font-size:36px;color:#e40083}
+nav{max-width:none;width:100%;left:0;right:0;bottom:0;transform:none;border-radius:23px 23px 0 0;padding:9px 5px max(9px,env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:#ffffffed;border:1px solid #f8d5e5;box-shadow:0 -5px 20px #c46e9825}
+nav button{font:700 11px/1.25 inherit;color:#503b59;min-width:50px;padding:2px 4px}
+nav span{font-size:23px;margin-bottom:2px}
+nav button:nth-child(3){background:linear-gradient(135deg,#ff8ab9,#f00091);color:#fff;width:62px;height:62px;border-radius:50%;margin-top:-25px;border:4px solid #ffe7a1;box-shadow:0 4px 14px #ed48a45a;font-size:0}
+nav button:nth-child(3) span{font-size:30px;margin:0}
+.notice{margin:15px 18px}
+@media(max-width:370px){.tiles{gap:6px;margin-left:12px;margin-right:12px}.tile{border-radius:17px}.story{min-width:72px}.story .avatar{width:66px;height:66px}}
+
 </style>
 </head>
 <body>
 
-<header>
- <div class="brand">
-  <div class="logo">🌍</div>
-  <div>
-   <h2>World Connect</h2>
-   <small>Connect the World</small>
-  </div>
+<div class="top-hero">
+ <div class="topline">
+  <div class="menu-mark" aria-label="Menu">☰</div>
+  <div class="top-brand"><div class="top-globe">🌎</div><div><h2>World Connect</h2><small>Connect the World ❤️</small></div></div>
+  <div class="top-community" title="Global community">👨‍👩‍👧‍👦</div>
+  <select id="languagePicker" aria-label="Choose language" onchange="changeLanguage(this.value)" style="max-width:82px;border:1px solid #ffffffaa;border-radius:12px;background:#ffffffed;padding:8px 5px;color:#7b2860;font-weight:700;font-size:11px"><option value="en">🌐 EN</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">ES</option><option value="fr">FR</option><option value="zh">中文</option><option value="pt">PT</option><option value="ru">RU</option><option value="bn">বাংলা</option><option value="tr">TR</option><option value="id">ID</option><option value="de">DE</option><option value="fa">فارسی</option></select>
  </div>
- <select id="languagePicker" aria-label="Choose language" onchange="changeLanguage(this.value)" style="max-width:118px;border:1px solid #e5e2f5;border-radius:14px;background:#fff;padding:10px 8px;color:#514b86;font-weight:700;font-size:12px;box-shadow:0 4px 14px #303b6c0d"><option value="en">🌐 English</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="fr">Français</option><option value="zh">中文</option><option value="pt">Português</option><option value="ru">Русский</option><option value="bn">বাংলা</option><option value="tr">Türkçe</option><option value="id">Indonesia</option><option value="de">Deutsch</option><option value="fa">فارسی</option></select>
- <div class="community" title="Our global community">
-  👩🏻‍🦰👨🏽‍🦱👵🏻👨🏻‍🦳👧🏽👨🏾
- </div>
-</header>
-
-<section class="welcome">
- <h1 id="welcomeTitle">Welcome to World Connect! 👋</h1>
- <p id="welcomeSubtitle">Meet people. Share moments. Connect worldwide.</p>
-</section>
-
-<div class="search">
- 🔎 <input id="peopleSearch" type="search" placeholder="Search people around the world...">
+ <section class="welcome"><h1 id="welcomeTitle">Welcome to World Connect!</h1><p id="welcomeSubtitle">Connect with friends around the world. 💗</p></section>
+ <div class="search">🔎 <input id="peopleSearch" type="search" placeholder="Search friends, videos and more..."></div>
 </div>
-
-<div class="banner">
- <div style="font-size:40px">🌎</div>
- <h2 id="bannerTitle">One World, One Family</h2>
- <p id="bannerSubtitle">Make friends across the world!</p>
-</div>
-
+<div class="banner"><div>🌍</div><div><h2 id="bannerTitle">One World, One Family</h2><p id="bannerSubtitle">Chat • Video Call • Share • Create</p></div></div>
 <h3 class="section" id="exploreTitle">Explore World Connect</h3>
 <div class="tiles">
- <div class="tile" onclick="openStudio()">
-  <div class="emoji">📸</div><h3 id="cameraTitle">Camera</h3><p id="cameraDesc">Capture your moments</p>
- </div>
- <div class="tile" onclick="openStudio()">
-  <div class="emoji">🎬</div><h3 id="videosTitle">Videos</h3><p id="videosDesc">Watch and share videos</p>
- </div>
- <div class="tile" onclick="openCommunication('Messages')">
-  <div class="emoji">💬</div><h3 id="messagesTitle">Messages</h3><p id="messagesDesc">Chat with friends</p>
- </div>
- <div class="tile" onclick="openCommunication('Calls')">
-  <div class="emoji">📞</div><h3 id="callsTitle">Calls</h3><p id="callsDesc">Audio and video calls</p>
- </div>
+ <div class="tile" onclick="openStudio()"><div class="emoji">📸</div><h3 id="cameraTitle">Camera</h3><p id="cameraDesc">Capture your moments</p></div>
+ <div class="tile" onclick="openStudio()"><div class="emoji">🎬</div><h3 id="videosTitle">Videos</h3><p id="videosDesc">Watch and share videos</p></div>
+ <div class="tile" onclick="openCommunication('Messages')"><div class="emoji">💬</div><h3 id="messagesTitle">Messages</h3><p id="messagesDesc">Chat with friends</p></div>
+ <div class="tile" onclick="openCommunication('Calls')"><div class="emoji">📞</div><h3 id="callsTitle">Calls</h3><p id="callsDesc">Audio and video calls</p></div>
 </div>
-
-<h3 class="section" id="storiesTitle">Stories</h3>
+<h3 class="section" id="storiesTitle">⭐ Stories <span style="float:right;color:#d9007b;font-size:15px">See All ›</span></h3>
 <div class="stories">
- <div class="story"><div class="avatar">👨🏻</div>Your story</div>
- <div class="story"><div class="avatar">👩🏽</div>Friends</div>
- <div class="story"><div class="avatar">👨🏾</div>People</div>
- <div class="story"><div class="avatar">👵🏻</div>Family</div>
- <div class="story"><div class="avatar">👩🏻</div>World</div>
+ <div class="story"><div class="avatar">＋</div>Your Story</div>
+ <div class="story"><div class="avatar">👩🏻</div>Friends</div>
+ <div class="story"><div class="avatar">😎</div>People</div>
+ <div class="story"><div class="avatar">🧕🏻</div>Family</div>
+ <div class="story"><div class="avatar">🧔🏻</div>World</div>
+ <div class="story"><div class="avatar">👴🏻</div>More</div>
 </div>
-
-<div class="notice" id="privacyNotice">
- 🔒 Your privacy matters. Block and report controls will be part of the full platform. Messages are not yet connected to a live chat service.
-</div>
-
-
+<div class="notice" id="privacyNotice">🔒 Your privacy matters. Live chat and story services will be connected as the platform backend is built.</div>
 <section class="media-studio" id="mediaStudio">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">← Back</button><h2>🎨 World Connect Studio</h2></div>
  <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:48px">📸</div><strong>Your creative studio</strong><p>Start camera or choose a photo/video from your phone.</p></div></div>
@@ -235,10 +243,10 @@ nav button{font:600 11px/1.3 inherit;color:#737b99;min-width:55px}nav span{font-
  <div class="studio-note">This is a preview screen. Live message delivery and audio/video calls are not active yet; they require user accounts, a messaging database, and call-signalling service.</div>
 </section><nav>
  <button onclick="demo('Home')"><span>🏠</span>Home</button>
- <button onclick="demo('Explore')"><span>🌍</span>Explore</button>
- <button onclick="openStudio()"><span>📸</span>Camera</button>
- <button onclick="demo('Messages')"><span>💬</span>Chats</button>
- <button onclick="demo('Profile')"><span>👤</span>Profile</button>
+ <button onclick="demo('Videos')"><span>▣</span>Videos</button>
+ <button onclick="openStudio()"><span>＋</span>Create</button>
+ <button onclick="demo('Messages')"><span>☏</span>Chats</button>
+ <button onclick="demo('Profile')"><span>♙</span>Profile</button>
 </nav>
 
 
