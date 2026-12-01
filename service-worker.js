@@ -3,7 +3,9 @@ const CACHE_NAME = "world-connect-v1";
 const ASSETS = [
   "/world-connect/",
   "/world-connect/index.html",
-  "/world-connect/manifest.json"
+  "/world-connect/manifest.json",
+  "/world-connect/192.png",
+  "/world-connect/512.png"
 ];
 
 self.addEventListener("install", event => {
