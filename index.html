@@ -434,7 +434,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
   results.innerHTML='';
   if(term.length<2){results.innerHTML='<small>Type at least 2 letters to find people.</small>';return}
   try{
-   const snap=await db().collection('userProfiles').where('profileVisible','==',true).orderBy('name').startAt(term).endAt(term+'\\uf8ff').limit(15).get();
+   const snap=await db().collection('userProfiles').where('profileVisible','==',true).orderBy('name').startAt(term).endAt(term+'\uf8ff').limit(15).get();
    const matches=snap.docs.filter(d=>d.id!==u.uid);
    if(!matches.length){results.innerHTML='<small>No matching members found yet.</small>';return}
    matches.forEach(d=>{
