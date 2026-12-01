@@ -158,6 +158,15 @@ function demo(name){
 }
 </script>
 
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/world-connect/service-worker.js")
+      .catch(error => console.error("Service Worker registration failed:", error));
+  });
+}
+</script>
 </body>
                       </html>
   
