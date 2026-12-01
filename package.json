@@ -1,0 +1,16 @@
+{
+  "name": "world-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "World Connect Android app wrapper",
+  "scripts": {
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
