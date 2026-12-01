@@ -268,6 +268,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  </div>
  <section class="welcome"><h1 id="welcomeTitle">Welcome to World Connect!</h1><p id="welcomeSubtitle">Connect with friends around the world. 💗</p></section>
  <div class="search">🔎 <input id="peopleSearch" type="search" placeholder="Search friends, videos and more..."></div>
+ <div id="peopleSearchResults" style="padding:0 16px"></div>
 </div>
 <div class="banner"><div>🌍</div><div><h2 id="bannerTitle">One World, One Family</h2><p id="bannerSubtitle">Chat • Video Call • Share • Create</p></div></div>
 <h3 class="section" id="exploreTitle">Explore World Connect</h3>
@@ -303,7 +304,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 </section>
 <section class="media-studio" id="communicationPanel">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Chat</h2><span style="color:#20a46b;font-size:12px;font-weight:800">● Online demo</span></div>
- <div class="chat-person"><div class="chat-person-avatar">🌍</div><div><strong id="communicationHeading">World Connect Chat</strong><small>Private conversation preview</small></div></div>
+ <div class="chat-person"><div class="chat-person-avatar">🌍</div><div><strong id="communicationHeading">World Connect Chat</strong><small id="chatPartnerStatus">Select a person from search to start chatting</small></div></div>
  <div class="chat-actions">
   <button onclick="startCall('audio')">📞<small>Audio</small></button>
   <button onclick="startCall('video')">🎥<small>Video</small></button>
@@ -414,9 +415,71 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig)}catch(e){message('Firebase could not start: '+e.message);return}
  const auth=firebase.auth(),db=firebase.firestore();
  switchBtn.addEventListener('click',()=>setMode(!isRegister));
- form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
- auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
+ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});await db.collection('userProfiles').doc(credential.user.uid).set({uid:credential.user.uid,name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
+ auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:user.displayName||'World Connect member',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});window.wcCurrentUser=user;window.wcChatDb=db;document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
  document.getElementById('signOutButton').addEventListener('click',()=>auth.signOut());
+})();
+</script>
+<script>
+(function(){
+ const search=document.getElementById('peopleSearch'),results=document.getElementById('peopleSearchResults');
+ if(!search||!results)return;
+ let activeConversation=null,unsubscribe=null,searchTimer=null;
+ const current=()=>window.wcCurrentUser,db=()=>window.wcChatDb;
+ function safeText(v){return String(v||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+ function status(t){const n=document.getElementById('chatPartnerStatus');if(n)n.textContent=t}
+ function showMessage(msg){const box=document.getElementById('chatMessages');box.innerHTML='';const p=document.createElement('p');p.textContent=msg;box.appendChild(p)}
+ async function searchPeople(){
+  const u=current(),term=search.value.trim();if(!u||!db())return;
+  results.innerHTML='';
+  if(term.length<2){results.innerHTML='<small>Type at least 2 letters to find people.</small>';return}
+  try{
+   const snap=await db().collection('userProfiles').where('profileVisible','==',true).orderBy('name').startAt(term).endAt(term+'\\uf8ff').limit(15).get();
+   const matches=snap.docs.filter(d=>d.id!==u.uid);
+   if(!matches.length){results.innerHTML='<small>No matching members found yet.</small>';return}
+   matches.forEach(d=>{
+    const p=d.data(),b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:1px solid #f1c9dc;border-radius:14px;background:#fff;color:#60314d';
+    b.textContent='🌍 '+(p.name||'World Connect member')+' · Message';
+    b.addEventListener('click',()=>openChat(d.id,p.name||'World Connect member'));
+    results.appendChild(b);
+   });
+  }catch(e){results.textContent='Could not search members: '+e.message}
+ }
+ async function openChat(otherId,otherName){
+  const u=current();if(!u||!db())return;
+  const ids=[u.uid,otherId].sort(),conversationId=ids.join('_');
+  activeConversation=conversationId;window.wcActiveChat={id:conversationId,otherId,otherName};
+  document.getElementById('communicationTitle').textContent='Messages';
+  document.getElementById('communicationHeading').textContent=otherName;
+  status('Private chat · messages expire from view after 24 hours');
+  document.getElementById('communicationPanel').classList.add('open');
+  showMessage('Loading conversation…');
+  try{
+   const ref=db().collection('conversations').doc(conversationId);
+   await ref.set({memberIds:ids,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if(unsubscribe)unsubscribe();
+   unsubscribe=ref.collection('messages').where('expiresAt','>',firebase.firestore.Timestamp.now()).orderBy('expiresAt','asc').limit(100).onSnapshot(snap=>{
+    const box=document.getElementById('chatMessages');box.innerHTML='';
+    if(snap.empty){showMessage('This is the beginning of your conversation. Say hello!');return}
+    snap.forEach(doc=>{
+     const m=doc.data(),b=document.createElement('div');b.className='chat-bubble '+(m.senderId===u.uid?'sent':'received');b.textContent=m.text||'';
+     const meta=document.createElement('small');meta.textContent=m.senderId===u.uid?'You':'Member';b.appendChild(meta);box.appendChild(b);
+    });box.scrollTop=box.scrollHeight;
+   },e=>showMessage('Chat could not load: '+e.message));
+  }catch(e){showMessage('Could not open chat: '+e.message)}
+ }
+ window.sendChatMessage=async function(){
+  const u=current(),d=db(),input=document.getElementById('chatMessageInput'),value=input.value.trim(),chat=window.wcActiveChat;
+  if(!value||!u||!d||!chat){alert('Search for a person and open their chat first.');return}
+  input.disabled=true;
+  try{
+   const now=firebase.firestore.Timestamp.now(),expires=new firebase.firestore.Timestamp(now.seconds+86400,now.nanoseconds);
+   await d.collection('conversations').doc(chat.id).collection('messages').add({senderId:u.uid,text:value,createdAt:firebase.firestore.FieldValue.serverTimestamp(),expiresAt:expires});
+   await d.collection('conversations').doc(chat.id).set({updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   input.value='';
+  }catch(e){alert('Message not sent: '+e.message)}finally{input.disabled=false}
+ };
+ search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPeople,350)});
 })();
 </script>
 </body>
