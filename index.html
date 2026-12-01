@@ -243,6 +243,14 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <section class="media-studio" id="communicationPanel">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Messages</h2></div>
  <div class="preview-wrap"><div class="preview-placeholder"><div style="font-size:48px">💬</div><strong id="communicationHeading">World Connect Messages</strong><p>Chat and calling need a secure online account and server connection.</p></div></div>
+ <div class="call-options" id="callOptions">
+  <h3 style="margin:0 0 10px;color:#a9005f">📞 Stay connected</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <button class="attach-main" type="button" onclick="startCall('audio')">📞 Voice Call</button>
+   <button class="attach-main" type="button" onclick="startCall('video')">🎥 Video Call</button>
+  </div>
+  <p style="font-size:12px;color:#806b79;margin:10px 2px 0">Video calling is an essential World Connect feature. Live calls will activate after secure calling service is connected.</p>
+ </div>
  <div class="attachment-area">
   <div class="attachment-top"><strong>💗 Share something lovely</strong><button class="attach-main" type="button" onclick="document.getElementById('chatFilePicker').click()">＋ Attach</button></div>
   <div class="attach-options">
@@ -272,6 +280,7 @@ function createLocalStory(event){const file=event.target.files&&event.target.fil
 function openMyStory(){if(!localStoryUrl)return;const card=el('storyCard');card.querySelectorAll('img,video').forEach(n=>n.remove());let media;if(localStoryKind==='video'){media=document.createElement('video');media.controls=true;media.autoplay=true;media.playsInline=true}else{media=document.createElement('img');media.alt='Your story preview'}media.src=localStoryUrl;card.insertBefore(media,el('storyCaption'));el('storyCaption').textContent='Your Story · Local preview only';el('storyViewer').classList.add('open')}
 function showStoryDemo(label){alert(label+' stories will appear here when real user accounts and story sharing are connected.')}
 function closeStoryViewer(){el('storyViewer').classList.remove('open');const v=el('storyCard').querySelector('video');if(v)v.pause()}
+function startCall(kind){const label=kind==='video'?'Video Call':'Voice Call';alert(label+' option is ready in the interface. Live calling needs secure user accounts, a call-signalling server, and WebRTC connection; this service is not connected yet.')}
 function openStudio(){el('mediaStudio').classList.add('open');el('communicationPanel').classList.remove('open')}
 function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
 function openCommunication(kind){el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
