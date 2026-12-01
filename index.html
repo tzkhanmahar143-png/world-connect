@@ -182,6 +182,18 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 .notice{margin:15px 18px}
 @media(max-width:370px){.tiles{gap:6px;margin-left:12px;margin-right:12px}.tile{border-radius:17px}.story{min-width:72px}.story .avatar{width:66px;height:66px}}
 
+
+/* Stories composer and viewer */
+.story{cursor:pointer}.story .avatar{display:grid;place-items:center;overflow:hidden}
+.story .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.story-viewer{display:none;position:fixed;inset:0;z-index:60;background:#160d1b;align-items:center;justify-content:center;padding:18px}
+.story-viewer.open{display:flex}.story-card{width:min(100%,480px);height:min(88vh,820px);position:relative;border-radius:24px;overflow:hidden;background:#342139;display:flex;align-items:center;justify-content:center}
+.story-card img,.story-card video{width:100%;height:100%;object-fit:contain}
+.story-close{position:absolute;top:14px;right:14px;border:0;border-radius:50%;width:42px;height:42px;background:#ffffffdf;color:#54213f;font-size:24px;z-index:2}
+.story-caption{position:absolute;left:15px;right:15px;bottom:16px;padding:12px 14px;border-radius:15px;background:#170d1cb8;color:white;font-weight:700}
+.story-upload{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.story-add .avatar{background:linear-gradient(135deg,#ffe2ef,#fff0a8);color:#e60082;font-size:36px}
+
 </style>
 </head>
 <body>
@@ -205,14 +217,16 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  <div class="tile" onclick="openCommunication('Calls')"><div class="emoji">📞</div><h3 id="callsTitle">Calls</h3><p id="callsDesc">Audio and video calls</p></div>
 </div>
 <h3 class="section" id="storiesTitle">⭐ Stories <span style="float:right;color:#d9007b;font-size:15px">See All ›</span></h3>
-<div class="stories">
- <div class="story"><div class="avatar">＋</div>Your Story</div>
- <div class="story"><div class="avatar">👩🏻</div>Friends</div>
- <div class="story"><div class="avatar">😎</div>People</div>
- <div class="story"><div class="avatar">🧕🏻</div>Family</div>
- <div class="story"><div class="avatar">🧔🏻</div>World</div>
- <div class="story"><div class="avatar">👴🏻</div>More</div>
+<div class="stories" id="storiesRail">
+ <button class="story story-upload story-add" onclick="document.getElementById('storyPicker').click()"><div class="avatar">＋</div>Your Story</button>
+ <div class="story" onclick="showStoryDemo('Friends')"><div class="avatar">👩🏻</div>Friends</div>
+ <div class="story" onclick="showStoryDemo('People')"><div class="avatar">😎</div>People</div>
+ <div class="story" onclick="showStoryDemo('Family')"><div class="avatar">🧕🏻</div>Family</div>
+ <div class="story" onclick="showStoryDemo('World')"><div class="avatar">🧔🏻</div>World</div>
+ <div class="story" onclick="showStoryDemo('More')"><div class="avatar">👴🏻</div>More</div>
 </div>
+<input id="storyPicker" type="file" accept="image/*,video/*" hidden onchange="createLocalStory(event)">
+<div class="story-viewer" id="storyViewer" onclick="closeStoryViewer()"><div class="story-card" id="storyCard" onclick="event.stopPropagation()"><button class="story-close" onclick="closeStoryViewer()">×</button><div class="story-caption" id="storyCaption">Your Story · Preview on this device</div></div></div>
 <div class="notice" id="privacyNotice">🔒 Your privacy matters. Live chat and story services will be connected as the platform backend is built.</div>
 <section class="media-studio" id="mediaStudio">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">← Back</button><h2>🎨 World Connect Studio</h2></div>
@@ -253,6 +267,11 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <script>
 let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null;
 const el=id=>document.getElementById(id);
+let localStoryUrl=null,localStoryKind=null;
+function createLocalStory(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){alert('Please choose a photo or video.');return}if(localStoryUrl)URL.revokeObjectURL(localStoryUrl);localStoryUrl=URL.createObjectURL(file);localStoryKind=file.type.startsWith('video/')?'video':'image';const first=document.querySelector('.story-add .avatar');first.innerHTML='';const thumb=localStoryKind==='image'?document.createElement('img'):document.createElement('span');if(localStoryKind==='image'){thumb.src=localStoryUrl;thumb.alt='Your selected story'}else{thumb.textContent='🎬'}first.appendChild(thumb);document.querySelector('.story-add').onclick=openMyStory;openMyStory();event.target.value=''}
+function openMyStory(){if(!localStoryUrl)return;const card=el('storyCard');card.querySelectorAll('img,video').forEach(n=>n.remove());let media;if(localStoryKind==='video'){media=document.createElement('video');media.controls=true;media.autoplay=true;media.playsInline=true}else{media=document.createElement('img');media.alt='Your story preview'}media.src=localStoryUrl;card.insertBefore(media,el('storyCaption'));el('storyCaption').textContent='Your Story · Local preview only';el('storyViewer').classList.add('open')}
+function showStoryDemo(label){alert(label+' stories will appear here when real user accounts and story sharing are connected.')}
+function closeStoryViewer(){el('storyViewer').classList.remove('open');const v=el('storyCard').querySelector('video');if(v)v.pause()}
 function openStudio(){el('mediaStudio').classList.add('open');el('communicationPanel').classList.remove('open')}
 function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
 function openCommunication(kind){el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
