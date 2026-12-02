@@ -1,15 +1,21 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function notBlocked(a, b) {
+      return !exists(/databases/$(database)/documents/users/$(a)/blocked/$(b))
+        && !exists(/databases/$(database)/documents/users/$(b)/blocked/$(a));
+    }
     match /users/{userId} {
       allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       match /blocked/{blockedUserId} {
-        allow read, create, delete: if request.auth != null && request.auth.uid == userId;
+        allow read, create, delete: if request.auth != null && request.auth.uid == userId
+          && blockedUserId != userId;
         allow update: if false;
       }
     }
     match /userProfiles/{userId} {
-      allow read: if request.auth != null && resource.data.profileVisible != false;
+      allow read: if request.auth != null
+        && (request.auth.uid == userId || resource.data.profileVisible != false);
       allow create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
     match /reports/{reportId} {
@@ -24,21 +30,27 @@ service cloud.firestore {
     }
     match /conversations/{conversationId} {
       function isConversationMember() {
-        return request.auth != null && request.auth.uid in resource.data.memberIds;
+        return request.auth != null
+          && request.auth.uid in resource.data.memberIds
+          && resource.data.memberIds.size() == 2
+          && notBlocked(resource.data.memberIds[0], resource.data.memberIds[1]);
       }
       allow create: if request.auth != null
         && request.resource.data.memberIds is list
         && request.resource.data.memberIds.size() == 2
-        && request.auth.uid in request.resource.data.memberIds;
+        && request.auth.uid in request.resource.data.memberIds
+        && notBlocked(request.resource.data.memberIds[0], request.resource.data.memberIds[1]);
       allow read: if isConversationMember();
       allow update: if isConversationMember()
         && request.resource.data.memberIds == resource.data.memberIds;
       allow delete: if false;
       match /messages/{messageId} {
         function isMember() {
-          return request.auth != null && request.auth.uid in get(
-            /databases/$(database)/documents/conversations/$(conversationId)
-          ).data.memberIds;
+          let members = get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds;
+          return request.auth != null
+            && request.auth.uid in members
+            && members.size() == 2
+            && notBlocked(members[0], members[1]);
         }
         allow read: if isMember()
           && resource.data.expiresAt is timestamp
