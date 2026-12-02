@@ -314,6 +314,23 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 .wc-settings-note{font-size:12px;color:#737b96;line-height:1.5}
 .wc-blocked-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #eee}
 </style>
+
+<style id="wc-mobile-touch-fix">
+/* Remove Android/WebView blue tap flash and improve touch response */
+*{-webkit-tap-highlight-color:transparent}
+button,[role="button"],[onclick],.tile,.story{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid #d94b91;outline-offset:2px}
+nav button:focus{color:inherit}
+#communicationPanel.open{z-index:80;pointer-events:auto;touch-action:pan-y}
+#communicationPanel button{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
+.wc-call-actions button{width:44px;height:44px;min-width:44px;min-height:44px}
+.wc-compose-tools button,.chat-send,.chat-tool,.wc-back{min-height:44px}
+nav{z-index:25}
+.tile,.story,nav button{cursor:pointer}
+</style>
+
 </head>
 <body>
 
