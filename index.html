@@ -497,7 +497,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  const phoneInput=document.getElementById('authPhone'),sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
  sendPhoneCode.addEventListener('click',async()=>{
   const phone=phoneInput.value.trim();
-  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){message('Enter a valid number with country code, for example +923001234567.');return}
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Enter a valid number with country code, for example +923001234567.');return}
   sendPhoneCode.disabled=true;message('Preparing phone verification…');
   try{
    if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{}});
