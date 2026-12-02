@@ -539,43 +539,68 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig)}catch(e){message('Firebase could not start: '+e.message);return}
  const auth=firebase.auth(),db=firebase.firestore();
  switchBtn.addEventListener('click',()=>setMode(!isRegister));
- let phoneConfirmation=null,recaptchaVerifier=null,recaptchaReady=false;
+ let phoneConfirmation=null,recaptchaVerifier=null,recaptchaWidgetId=null;
  const phoneInput=document.getElementById('authPhone');
  const phoneIti=window.intlTelInput?window.intlTelInput(phoneInput,{initialCountry:'pk',separateDialCode:true,nationalMode:true,preferredCountries:['pk','us','gb','ae','sa','in'],autoPlaceholder:'aggressive',loadUtils:()=>import('./intl-tel-input/utils.js')}):null;
-  if(!phoneIti)message('Country selector could not load. Please check the app files and reopen.');
  const sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
-  auth.languageCode='en';
-  async function prepareRecaptcha(){
-   if(recaptchaReady)return;
-   if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{recaptchaReady=true;message('Human verification complete. You can request your SMS code now.');},'expired-callback':()=>{recaptchaReady=false;message('Verification expired. Please complete the checkbox again.');}});
-   await recaptchaVerifier.render();
-   recaptchaReady=true;
-  }
-  prepareRecaptcha().catch(err=>message('Verification box could not load: '+(err.message||err)));
+ auth.languageCode='en';
+ function phoneError(err){
+  const code=err&&err.code||'';
+  const messages={
+   'auth/invalid-phone-number':'یہ موبائل نمبر درست نہیں۔ ملک کا کوڈ +92 منتخب کر کے نمبر چیک کریں۔',
+   'auth/missing-phone-number':'اپنا موبائل نمبر درج کریں۔',
+   'auth/too-many-requests':'بہت زیادہ کوششیں ہوئیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔',
+   'auth/quota-exceeded':'اس Firebase پروجیکٹ کی SMS حد پوری ہو گئی ہے۔ Firebase بلنگ/کوٹہ چیک کرنا ہوگا۔',
+   'auth/captcha-check-failed':'ریکپچا تصدیق ناکام ہوئی۔ چیک باکس مکمل کریں اور دوبارہ کوشش کریں۔',
+   'auth/invalid-app-credential':'ایپ کی reCAPTCHA یا Firebase ڈومین سیٹنگ درست نہیں۔',
+   'auth/unauthorized-domain':'یہ ویب سائٹ Firebase کے Authorized domains میں شامل نہیں۔',
+   'auth/operation-not-allowed':'Firebase میں Phone sign-in فعال نہیں ہے۔',
+   'auth/billing-not-enabled':'Firebase میں SMS فون تصدیق کے لیے بلنگ فعال کرنا ضروری ہو سکتا ہے۔',
+   'auth/network-request-failed':'انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔'
+  };
+  return messages[code]||((err&&err.message)||'SMS کوڈ نہیں بھیجا جا سکا۔ Firebase Phone Authentication کی سیٹنگ چیک کریں۔');
+ }
+ function resetRecaptcha(){
+  try{if(recaptchaVerifier)recaptchaVerifier.clear()}catch(_){}
+  recaptchaVerifier=null;recaptchaWidgetId=null;
+  const box=document.getElementById('recaptcha-container');if(box)box.innerHTML='';
+ }
+ function makeRecaptcha(){
+  if(recaptchaVerifier)return recaptchaVerifier;
+  recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{
+   size:'normal',
+   callback:()=>{message('تصدیق مکمل ہو گئی۔ اب Send Verification Code دبائیں۔')},
+   'expired-callback':()=>{message('ریکپچا ختم ہو گیا۔ دوبارہ چیک باکس مکمل کریں۔')}
+  });
+  return recaptchaVerifier;
+ }
  sendPhoneCode.addEventListener('click',async()=>{
   const phone=phoneIti?phoneIti.getNumber():phoneInput.value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Select your country and enter a valid mobile number.');return}
-  sendPhoneCode.disabled=true;message('Preparing phone verification…');
+  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){message('ملک پاکستان (+92) منتخب کریں اور درست موبائل نمبر درج کریں۔');return}
+  sendPhoneCode.disabled=true;message('ریکپچا تیار کیا جا رہا ہے…');
   try{
-   if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{}});
-   await recaptchaVerifier.render();
-   phoneConfirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
-   phoneCodeArea.hidden=false;message('Verification code sent by SMS. Enter the code below.');
-  }catch(err){message(err.message||'Could not send the SMS code.');if(recaptchaVerifier){try{recaptchaVerifier.clear()}catch(_){}recaptchaVerifier=null;recaptchaReady=false;prepareRecaptcha().catch(()=>{})}}
-  finally{sendPhoneCode.disabled=false}
+   const verifier=makeRecaptcha();
+   await verifier.render();
+   phoneConfirmation=await auth.signInWithPhoneNumber(phone,verifier);
+   phoneCodeArea.hidden=false;
+   message('SMS کوڈ بھیج دیا گیا ہے۔ چھ ہندسوں کا کوڈ درج کریں۔');
+  }catch(err){
+   message(phoneError(err));
+   resetRecaptcha();
+  }finally{sendPhoneCode.disabled=false}
  });
  verifyPhoneCode.addEventListener('click',async()=>{
   const code=document.getElementById('authPhoneCode').value.trim();
-  if(!phoneConfirmation||!code){message('Enter the SMS verification code first.');return}
-  verifyPhoneCode.disabled=true;message('Verifying phone number…');
+  if(!phoneConfirmation||!/^\\d{6}$/.test(code)){message('SMS میں آنے والا 6 ہندسوں کا کوڈ درج کریں۔');return}
+  verifyPhoneCode.disabled=true;message('فون نمبر کی تصدیق ہو رہی ہے…');
   try{
    const credential=await phoneConfirmation.confirm(code),user=credential.user;
    const displayName=user.displayName||document.getElementById('authName').value.trim()||'World Connect member';
    if(!user.displayName)await user.updateProfile({displayName});
    await db.collection('users').doc(user.uid).set({uid:user.uid,name:displayName,phoneNumber:firebase.firestore.FieldValue.delete(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});
    await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:displayName,phoneNumber:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});
-   message('Phone verified. Welcome to World Connect!');
-  }catch(err){message(err.message||'Phone verification failed.')}
+   message('فون نمبر تصدیق ہو گیا۔ World Connect میں خوش آمدید!');
+  }catch(err){message(phoneError(err))}
   finally{verifyPhoneCode.disabled=false}
  });
  form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});await db.collection('userProfiles').doc(credential.user.uid).set({uid:credential.user.uid,name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
