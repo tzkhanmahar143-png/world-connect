@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffb6c9">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
+<link rel="stylesheet" href="intl-tel-input/intlTelInput.css">
  <title>World Connect</title>
 <style>
 *{box-sizing:border-box}
@@ -264,7 +264,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
+<script src="intl-tel-input/intlTelInput.min.js"></script>
 
 <style>
 /* World Connect immersive camera: original pink/yellow interface */
@@ -496,10 +496,19 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig)}catch(e){message('Firebase could not start: '+e.message);return}
  const auth=firebase.auth(),db=firebase.firestore();
  switchBtn.addEventListener('click',()=>setMode(!isRegister));
- let phoneConfirmation=null,recaptchaVerifier=null;
+ let phoneConfirmation=null,recaptchaVerifier=null,recaptchaReady=false;
  const phoneInput=document.getElementById('authPhone');
- const phoneIti=window.intlTelInput?window.intlTelInput(phoneInput,{initialCountry:'pk',separateDialCode:true,nationalMode:true,preferredCountries:['pk','us','gb','ae','sa','in'],autoPlaceholder:'aggressive'}):null;
+ const phoneIti=window.intlTelInput?window.intlTelInput(phoneInput,{initialCountry:'pk',separateDialCode:true,nationalMode:true,preferredCountries:['pk','us','gb','ae','sa','in'],autoPlaceholder:'aggressive',loadUtils:()=>import('./intl-tel-input/utils.js')}):null;
+  if(!phoneIti)message('Country selector could not load. Please check the app files and reopen.');
  const sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
+  auth.languageCode='en';
+  async function prepareRecaptcha(){
+   if(recaptchaReady)return;
+   if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{recaptchaReady=true;message('Human verification complete. You can request your SMS code now.');},'expired-callback':()=>{recaptchaReady=false;message('Verification expired. Please complete the checkbox again.');}});
+   await recaptchaVerifier.render();
+   recaptchaReady=true;
+  }
+  prepareRecaptcha().catch(err=>message('Verification box could not load: '+(err.message||err)));
  sendPhoneCode.addEventListener('click',async()=>{
   const phone=phoneIti?phoneIti.getNumber():phoneInput.value.trim();
   if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Select your country and enter a valid mobile number.');return}
@@ -509,7 +518,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
    await recaptchaVerifier.render();
    phoneConfirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
    phoneCodeArea.hidden=false;message('Verification code sent by SMS. Enter the code below.');
-  }catch(err){message(err.message||'Could not send the SMS code.');if(recaptchaVerifier){try{recaptchaVerifier.clear()}catch(_){}recaptchaVerifier=null}}
+  }catch(err){message(err.message||'Could not send the SMS code.');if(recaptchaVerifier){try{recaptchaVerifier.clear()}catch(_){}recaptchaVerifier=null;recaptchaReady=false;prepareRecaptcha().catch(()=>{})}}
   finally{sendPhoneCode.disabled=false}
  });
  verifyPhoneCode.addEventListener('click',async()=>{
