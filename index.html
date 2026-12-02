@@ -402,7 +402,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
   <div class="chat-person"><div class="chat-person-avatar">🌍</div><div class="chat-person-copy"><strong id="communicationHeading">World Connect Chat</strong><small id="chatPartnerStatus">Select a person from search to start chatting</small></div></div>
   <div class="wc-call-actions">
    <button onclick="startCall('audio')" aria-label="Audio call" title="Audio call">📞</button>
-   <button onclick="startCall('video')" aria-label="Video call" title="Video call">🎥</button>
+   <button onclick="startCall('video')" aria-label="Video call" title="Video call">🎥</button>\n    <button onclick="window.wcActiveChat&&wcBlockUser(window.wcActiveChat.otherId,window.wcActiveChat.otherName)" aria-label="Block user" title="Block">🚫</button>\n    <button onclick="window.wcActiveChat&&wcReportUser(window.wcActiveChat.otherId,window.wcActiveChat.otherName)" aria-label="Report user" title="Report">⚑</button>
   </div>
  </div>
  <div class="chat-messages" id="chatMessages" aria-live="polite">
@@ -579,7 +579,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
   finally{verifyPhoneCode.disabled=false}
  });
  form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});await db.collection('userProfiles').doc(credential.user.uid).set({uid:credential.user.uid,name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
- auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:user.displayName||'World Connect member',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});window.wcCurrentUser=user;window.wcChatDb=db;document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
+ auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:user.displayName||'World Connect member',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});window.wcCurrentUser=user;window.wcChatDb=db;document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
  document.getElementById('signOutButton').addEventListener('click',()=>auth.signOut());
 })();
 </script>
@@ -598,7 +598,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
   if(term.length<2){results.innerHTML='<small>Type at least 2 letters to find people.</small>';return}
   try{
    const snap=await db().collection('userProfiles').where('profileVisible','==',true).orderBy('name').startAt(term).endAt(term+'\uf8ff').limit(15).get();
-   const matches=snap.docs.filter(d=>d.id!==u.uid);
+   const candidates=snap.docs.filter(d=>d.id!==u.uid);\n    const matches=[];\n    for(const d of candidates){const blocked=await db().collection('users').doc(u.uid).collection('blocked').doc(d.id).get();if(!blocked.exists)matches.push(d);}
    if(!matches.length){results.innerHTML='<small>No matching members found yet.</small>';return}
    matches.forEach(d=>{
     const p=d.data(),b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:1px solid #f1c9dc;border-radius:14px;background:#fff;color:#60314d';
