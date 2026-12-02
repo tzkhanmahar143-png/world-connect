@@ -274,7 +274,10 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 #mediaStudio.camera-mode .studio-head h2{color:#fff;text-shadow:0 2px 8px #0008;font-size:17px}
 #mediaStudio.camera-mode .studio-head .studio-btn{background:#ffffff30;border:1px solid #ffffff80;color:#fff;backdrop-filter:blur(12px)}
 #mediaStudio.camera-mode .preview-wrap{position:absolute;inset:0;border-radius:0;min-height:100%;background:#17111c;box-shadow:none;display:block}
-#mediaStudio.camera-mode #cameraPreview{display:block;width:100%;height:100%;max-height:none;object-fit:cover}
+#mediaStudio.camera-mode #cameraPreview{display:block;width:100%;height:100%;max-height:none;object-fit:cover;transform-origin:center center;touch-action:none;user-select:none;-webkit-user-select:none}
+#mediaStudio.camera-mode .preview-wrap{overflow:hidden;touch-action:none}
+#cameraRecordTimer{position:absolute;z-index:6;top:max(62px,calc(env(safe-area-inset-top) + 54px));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:7px 13px;border-radius:20px;background:#160b0bdc;color:#fff;font:700 14px/1.2 system-ui;box-shadow:0 3px 12px #0006}
+#cameraRecordTimer.active{display:flex}#cameraRecordTimer .record-dot{width:9px;height:9px;border-radius:50%;background:#ff3030;animation:wcRecordPulse 1s infinite}@keyframes wcRecordPulse{50%{opacity:.25}}
 #mediaStudio.camera-mode #photoCanvas{width:100%;height:100%;max-height:none;object-fit:contain}
 #mediaStudio.camera-mode .preview-placeholder{position:absolute;inset:0;display:grid;align-content:center;background:linear-gradient(145deg,#372033,#17111c)}
 #mediaStudio.camera-mode .camera-side-tools{position:absolute;z-index:5;right:13px;top:38%;display:flex;flex-direction:column;gap:13px}
@@ -399,7 +402,7 @@ nav{z-index:25}
 <div class="notice" id="privacyNotice">🔒 Your privacy matters. Live chat and story services will be connected as the platform backend is built.</div>
 <section class="media-studio camera-mode" id="mediaStudio">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">✕ Close</button><h2>🌍 World Connect Camera</h2><button class="studio-btn secondary" onclick="flipCamera()">🔄</button></div>
- <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:52px">📸</div><strong>World Connect Camera</strong><p>Camera permission is needed to start.</p><button class="studio-btn" onclick="startCamera()">Open Camera</button></div></div>
+ <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div id="cameraRecordTimer"><span class="record-dot"></span><span id="cameraRecordTime">00:00</span></div><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:52px">📸</div><strong>World Connect Camera</strong><p>Camera permission is needed to start.</p><button class="studio-btn" onclick="startCamera()">Open Camera</button></div></div>
  <div class="camera-side-tools"><button onclick="flipCamera()" aria-label="Flip camera">🔄<small>Flip</small></button><button onclick="chooseMedia()" aria-label="Open gallery">🖼️<small>Gallery</small></button></div>
  <div class="camera-bottom">
   <div class="filter-list">
@@ -496,7 +499,7 @@ nav{z-index:25}
 
 
 <script>
-let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null,cameraFacingMode='user';
+let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null,cameraFacingMode='user',cameraZoom=1,cameraZoomHardware=false,recordTimerInterval=null,recordStartedAt=0,pinchStartDistance=0,pinchStartZoom=1;
 const el=id=>document.getElementById(id);
 let localStoryUrl=null,localStoryKind=null;
 function createLocalStory(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){alert('Please choose a photo or video.');return}if(localStoryUrl)URL.revokeObjectURL(localStoryUrl);localStoryUrl=URL.createObjectURL(file);localStoryKind=file.type.startsWith('video/')?'video':'image';const first=document.querySelector('.story-add .avatar');first.innerHTML='';const thumb=localStoryKind==='image'?document.createElement('img'):document.createElement('span');if(localStoryKind==='image'){thumb.src=localStoryUrl;thumb.alt='Your selected story'}else{thumb.textContent='🎬'}first.appendChild(thumb);document.querySelector('.story-add').onclick=openMyStory;openMyStory();event.target.value=''}
@@ -511,16 +514,22 @@ function toggleStickerTray(){el('stickerTray').hidden=!el('stickerTray').hidden}
 async function toggleAudioMessage(){const btn=el('audioMessageButton');if(audioMessageRecorder&&audioMessageRecorder.state==='recording'){audioMessageRecorder.stop();btn.textContent='🎙️ Record voice message';return}try{audioMessageStream=await navigator.mediaDevices.getUserMedia({audio:true});audioMessageChunks=[];audioMessageRecorder=new MediaRecorder(audioMessageStream);audioMessageRecorder.ondataavailable=e=>{if(e.data.size)audioMessageChunks.push(e.data)};audioMessageRecorder.onstop=()=>{const blob=new Blob(audioMessageChunks,{type:audioMessageRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),audio=document.createElement('audio');audio.controls=true;audio.src=url;addChatBubble(audio);audioMessageStream.getTracks().forEach(t=>t.stop());el('audioMessageStatus').textContent='Voice recording ready · local preview'};audioMessageRecorder.start();btn.textContent='⏹ Stop recording';el('audioMessageStatus').textContent='Recording…'}catch(e){el('audioMessageStatus').textContent='Microphone permission needed or recording unavailable'}}
 function startCall(kind){const label=kind==='video'?'Video Call':'Voice Call';alert(label+' option is ready in the interface. Live calling needs secure user accounts, a call-signalling server, and WebRTC connection; this service is not connected yet.')}
 function openStudio(){el('communicationPanel').classList.remove('open');el('mediaStudio').classList.add('open');startCamera()}
-function closeStudio(){stopActiveRecording();if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
+function closeStudio(){stopRecordingClock();stopActiveRecording();if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
 function openCommunication(kind){stopActiveRecording();if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
 function closeCommunication(){el('communicationPanel').classList.remove('open')}
 function setFilter(f,b){currentFilter=f;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));el('cameraPreview').style.filter=f;if(selectedImage)renderSelectedImage()}
-async function startCamera(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera API unavailable');if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacingMode},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('cameraPreview').style.filter=currentFilter;el('cameraPreview').style.transform=cameraFacingMode==='user'?'scaleX(-1)':'none';el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready · choose a filter'}catch(e){el('previewPlaceholder').style.display='grid';el('recordStatus').textContent='Camera permission needed. Tap Open Camera and allow access.'}}
-async function flipCamera(){if(mediaRecorder&&mediaRecorder.state==='recording'){el('recordStatus').textContent='Recording stopped before switching camera.';stopActiveRecording()}cameraFacingMode=cameraFacingMode==='user'?'environment':'user';if(cameraStream)await startCamera()}
+function cameraPinchDistance(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+async function applyCameraZoom(next){cameraZoom=Math.max(1,Math.min(3,next));const track=cameraStream&&cameraStream.getVideoTracks()[0];cameraZoomHardware=false;if(track&&track.getCapabilities){const caps=track.getCapabilities();if(caps.zoom){const z=Math.max(caps.zoom.min||1,Math.min(caps.zoom.max||3,cameraZoom));try{await track.applyConstraints({advanced:[{zoom:z}]});cameraZoom=z;cameraZoomHardware=true}catch(e){}}}const mirror=cameraFacingMode==='user'?'scaleX(-1) ':'';el('cameraPreview').style.transform=mirror+(!cameraZoomHardware?'scale('+cameraZoom+')':'');el('recordStatus').textContent='Camera zoom '+cameraZoom.toFixed(1)+'×'}
+(function(){const v=el('cameraPreview');v.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();pinchStartDistance=cameraPinchDistance(e.touches);pinchStartZoom=cameraZoom}},{passive:false});v.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStartDistance){e.preventDefault();applyCameraZoom(pinchStartZoom*cameraPinchDistance(e.touches)/pinchStartDistance)}},{passive:false});v.addEventListener('touchend',e=>{if(e.touches.length<2)pinchStartDistance=0},{passive:true})})();
+async function startCamera(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera API unavailable');if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacingMode},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('cameraPreview').style.filter=currentFilter;cameraZoom=1;cameraZoomHardware=false;el('cameraPreview').style.transform=cameraFacingMode==='user'?'scaleX(-1)':'none';el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready · choose a filter'}catch(e){el('previewPlaceholder').style.display='grid';el('recordStatus').textContent='Camera permission needed. Tap Open Camera and allow access.'}}
+async function flipCamera(){if(mediaRecorder&&mediaRecorder.state==='recording'){el('recordStatus').textContent='Recording stopped before switching camera.';stopActiveRecording()}cameraFacingMode=cameraFacingMode==='user'?'environment':'user';cameraZoom=1;cameraZoomHardware=false;if(cameraStream)await startCamera()}
 function takePhoto(){const v=el('cameraPreview');if(!cameraStream||!v.videoWidth){el('recordStatus').textContent='First tap Open Camera.';return}const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=v.videoWidth;c.height=v.videoHeight;ctx.filter=currentFilter;if(cameraFacingMode==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(v,0,0,c.width,c.height);ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';c.toBlob(b=>{if(!b)return;photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Photo ready. Tap Save Photo.'},'image/jpeg',.92)}
 function chooseMedia(){el('mediaPicker').click()}
 function loadChosenMedia(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(f.type.startsWith('image/')){selectedImage=f;renderSelectedImage()}else if(f.type.startsWith('video/')){videoBlob=f;el('videoResult').src=URL.createObjectURL(f);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordStatus').textContent='Video selected. Tap Save Video.'}else{el('recordStatus').textContent='Choose an image or video.'}e.target.value=''}
 function renderSelectedImage(){if(!selectedImage)return;const img=new Image();img.onload=()=>{const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=img.naturalWidth;c.height=img.naturalHeight;ctx.filter=currentFilter;ctx.drawImage(img,0,0,c.width,c.height);ctx.filter='none';c.style.display='block';el('cameraPreview').style.display='none';el('previewPlaceholder').style.display='none';c.toBlob(b=>{if(b){photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Filter applied. Tap Save Photo.'}},'image/jpeg',.92)};img.src=URL.createObjectURL(selectedImage)}
+function updateRecordingClock(){const n=Math.floor((Date.now()-recordStartedAt)/1000);el('cameraRecordTime').textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function startRecordingClock(){stopRecordingClock();recordStartedAt=Date.now();el('cameraRecordTimer').classList.add('active');updateRecordingClock();recordTimerInterval=setInterval(updateRecordingClock,250)}
+function stopRecordingClock(){if(recordTimerInterval){clearInterval(recordTimerInterval);recordTimerInterval=null}el('cameraRecordTimer').classList.remove('active')}
 function toggleRecording(){if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}startRecording()}
 function stopActiveRecording(){if(mediaRecorder&&mediaRecorder.state==='recording'){try{mediaRecorder.stop()}catch(e){}}}
 function startRecording(){
@@ -539,7 +548,7 @@ function startRecording(){
    if(v.readyState>=2){
     ctx.save();ctx.filter=currentFilter;
     if(cameraFacingMode==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}
-    ctx.drawImage(v,0,0,c.width,c.height);ctx.restore();
+    if(!cameraZoomHardware&&cameraZoom>1){const sw=v.videoWidth/cameraZoom,sh=v.videoHeight/cameraZoom;ctx.drawImage(v,(v.videoWidth-sw)/2,(v.videoHeight-sh)/2,sw,sh,0,0,c.width,c.height)}else ctx.drawImage(v,0,0,c.width,c.height);ctx.restore();
    }
    if(mediaRecorder&&mediaRecorder.state==='recording')requestAnimationFrame(draw);
   };
@@ -549,8 +558,9 @@ function startRecording(){
   recordedChunks=[];
   el('saveVideoButton').disabled=true;
   mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
-  mediaRecorder.onerror=()=>{el('recordStatus').textContent='Recording failed. Please try again.';el('recordButton').textContent='🎥 Record Video';stream.getTracks().forEach(t=>t.stop());mediaRecorder=null};
+  mediaRecorder.onerror=()=>{stopRecordingClock();el('recordStatus').textContent='Recording failed. Please try again.';el('recordButton').textContent='🎥 Record Video';stream.getTracks().forEach(t=>t.stop());mediaRecorder=null};
   mediaRecorder.onstop=()=>{
+   stopRecordingClock();
    const type=mediaRecorder&&mediaRecorder.mimeType||mime||'video/webm';
    videoBlob=new Blob(recordedChunks,{type});
    if(videoBlob.size){
@@ -564,12 +574,14 @@ function startRecording(){
    mediaRecorder=null;
   };
   mediaRecorder.start(1000);
+  startRecordingClock();
   draw();
   el('recordButton').textContent='⏹ Stop Recording';
   el('recordStatus').textContent='Recording… tap Stop Recording when finished.';
  }catch(e){
   if(stream)stream.getTracks().forEach(t=>t.stop());
   mediaRecorder=null;
+  stopRecordingClock();
   el('recordButton').textContent='🎥 Record Video';
   el('recordStatus').textContent='Could not start recording. Check camera/microphone permission and try again.';
  }
