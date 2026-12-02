@@ -576,7 +576,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  }
  sendPhoneCode.addEventListener('click',async()=>{
   const phone=phoneIti?phoneIti.getNumber():phoneInput.value.trim();
-  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){message('ملک پاکستان (+92) منتخب کریں اور درست موبائل نمبر درج کریں۔');return}
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('ملک پاکستان (+92) منتخب کریں اور درست موبائل نمبر درج کریں۔');return}
   sendPhoneCode.disabled=true;message('ریکپچا تیار کیا جا رہا ہے…');
   try{
    const verifier=makeRecaptcha();
@@ -591,7 +591,7 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  });
  verifyPhoneCode.addEventListener('click',async()=>{
   const code=document.getElementById('authPhoneCode').value.trim();
-  if(!phoneConfirmation||!/^\\d{6}$/.test(code)){message('SMS میں آنے والا 6 ہندسوں کا کوڈ درج کریں۔');return}
+  if(!phoneConfirmation||!/^\d{6}$/.test(code)){message('SMS میں آنے والا 6 ہندسوں کا کوڈ درج کریں۔');return}
   verifyPhoneCode.disabled=true;message('فون نمبر کی تصدیق ہو رہی ہے…');
   try{
    const credential=await phoneConfirmation.confirm(code),user=credential.user;
@@ -623,7 +623,9 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
   if(term.length<2){results.innerHTML='<small>Type at least 2 letters to find people.</small>';return}
   try{
    const snap=await db().collection('userProfiles').where('profileVisible','==',true).orderBy('name').startAt(term).endAt(term+'\uf8ff').limit(15).get();
-   const candidates=snap.docs.filter(d=>d.id!==u.uid);\n    const matches=[];\n    for(const d of candidates){const blocked=await db().collection('users').doc(u.uid).collection('blocked').doc(d.id).get();if(!blocked.exists)matches.push(d);}
+   const candidates=snap.docs.filter(d=>d.id!==u.uid);
+    const matches=[];
+    for(const d of candidates){const blocked=await db().collection('users').doc(u.uid).collection('blocked').doc(d.id).get();if(!blocked.exists)matches.push(d);}
    if(!matches.length){results.innerHTML='<small>No matching members found yet.</small>';return}
    matches.forEach(d=>{
     const p=d.data(),b=document.createElement('button');b.type='button';b.style.cssText='display:block;width:100%;text-align:left;padding:12px;margin:6px 0;border:1px solid #f1c9dc;border-radius:14px;background:#fff;color:#60314d';
