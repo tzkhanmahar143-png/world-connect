@@ -219,6 +219,26 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 .chat-audio-row .attach-main{padding:10px 12px}
 @media(max-width:390px){.chat-actions{gap:5px}.chat-actions button{min-width:55px}.chat-bubble{font-size:13px}}
 
+ 
+/* Snapchat-inspired conversation layout for World Connect */
+#communicationPanel{display:none;flex-direction:column;gap:9px}
+#communicationPanel.open{display:flex}
+.snap-chat-header{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #eee6f2;border-radius:18px;padding:8px 9px;box-shadow:0 4px 15px #29345a0a}
+.snap-back{width:35px;height:40px;flex:none;border:0;background:transparent;color:#5d5570;font-size:34px;line-height:1;cursor:pointer}
+.snap-chat-header .chat-person{flex:1;min-width:0;margin:0;padding:0;border:0;background:transparent;gap:9px}
+.snap-chat-header .chat-person-avatar{width:43px;height:43px;flex:none}
+.chat-person-copy{min-width:0}.chat-person-copy strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.snap-header-actions{display:flex;gap:5px}.snap-header-actions button{width:38px;height:38px;border:0;border-radius:50%;background:#f5f1ff;color:#5e52c8;font-size:18px}
+#communicationPanel .chat-messages{flex:1;height:auto;min-height:220px;max-height:calc(100vh - 300px);margin:0;border:0;background:linear-gradient(180deg,#fffafd,#fffdf4)}
+.snap-compose-wrap{background:#fff;border:1px solid #eee6f2;border-radius:20px;padding:8px 9px 5px;box-shadow:0 5px 18px #29345a0b}
+.snap-compose-wrap .chat-compose{border:0;padding:1px 0 7px;border-radius:0}
+.snap-compose-wrap .chat-compose input{background:#f6f5fa;border-radius:22px;padding:12px 14px}
+.snap-plus{width:36px;height:36px;border-radius:50%;font-size:25px!important;padding:0!important}
+.snap-compose-tools{display:flex;align-items:center;justify-content:space-around;border-top:1px solid #f0edf4;padding-top:7px}
+.snap-compose-tools button{border:0;background:transparent;color:#71658c;font-size:19px;min-width:48px;padding:3px 2px}
+.snap-compose-tools small{display:block;font-size:9px;font-weight:700;margin-top:2px}
+#communicationPanel .chat-audio-row{display:none}
+@media(max-width:390px){.snap-header-actions button{width:34px;height:34px}.snap-compose-tools button{min-width:42px;font-size:17px}}
 </style>
 
 <style>
@@ -303,14 +323,13 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  <div class="studio-note">Camera and microphone permissions are requested only when you tap Open Camera. Media is processed on this device. Saving downloads the file; on some Android phones you may need to move it from Downloads to Gallery.</div>
 </section>
 <section class="media-studio" id="communicationPanel">
- <div class="studio-head"><button class="studio-btn secondary" onclick="closeCommunication()">← Back</button><h2 id="communicationTitle">Chat</h2><span style="color:#20a46b;font-size:12px;font-weight:800">● Online demo</span></div>
- <div class="chat-person"><div class="chat-person-avatar">🌍</div><div><strong id="communicationHeading">World Connect Chat</strong><small id="chatPartnerStatus">Select a person from search to start chatting</small></div></div>
- <div class="chat-actions">
-  <button onclick="startCall('audio')">📞<small>Audio</small></button>
-  <button onclick="startCall('video')">🎥<small>Video</small></button>
-  <button onclick="toggleStickerTray()">😊<small>Stickers</small></button>
-  <button onclick="pickChatFile('image/*')">🖼️<small>Photo</small></button>
-  <button onclick="pickChatFile('*/*')">📎<small>Document</small></button>
+ <div class="snap-chat-header">
+  <button class="snap-back" onclick="closeCommunication()" aria-label="Back">‹</button>
+  <div class="chat-person"><div class="chat-person-avatar">🌍</div><div class="chat-person-copy"><strong id="communicationHeading">World Connect Chat</strong><small id="chatPartnerStatus">Select a person from search to start chatting</small></div></div>
+  <div class="snap-header-actions">
+   <button onclick="startCall('audio')" aria-label="Audio call" title="Audio call">📞</button>
+   <button onclick="startCall('video')" aria-label="Video call" title="Video call">🎥</button>
+  </div>
  </div>
  <div class="chat-messages" id="chatMessages" aria-live="polite">
   <div class="chat-date">Today</div><div class="chat-bubble received">Welcome to World Connect! 💗<small>Demo message</small></div>
@@ -318,12 +337,19 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  <div class="sticker-tray" id="stickerTray" hidden>
   <button onclick="sendSticker('❤️')">❤️</button><button onclick="sendSticker('😍')">😍</button><button onclick="sendSticker('🥰')">🥰</button><button onclick="sendSticker('😂')">😂</button><button onclick="sendSticker('👏')">👏</button><button onclick="sendSticker('🌹')">🌹</button><button onclick="sendSticker('🎉')">🎉</button><button onclick="sendSticker('🤗')">🤗</button>
  </div>
- <div class="chat-compose">
-  <button class="chat-tool" onclick="toggleStickerTray()" aria-label="Stickers">😊</button>
-  <input id="chatMessageInput" type="text" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendChatMessage()">
-  <button class="chat-tool" onclick="pickChatFile('image/*')" aria-label="Photo">🖼️</button>
-  <button class="chat-tool" onclick="pickChatFile('*/*')" aria-label="Document">📎</button>
-  <button class="chat-send" onclick="sendChatMessage()">➤</button>
+ <div class="snap-compose-wrap">
+  <div class="chat-compose">
+   <button class="chat-tool snap-plus" onclick="pickChatFile('*/*')" aria-label="Add attachment">＋</button>
+   <input id="chatMessageInput" type="text" placeholder="Send a chat..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+   <button class="chat-send" onclick="sendChatMessage()" aria-label="Send message">➤</button>
+  </div>
+  <div class="snap-compose-tools">
+   <button onclick="pickChatFile('image/*')" aria-label="Photos">▧<small>Photos</small></button>
+   <button onclick="openStudio()" aria-label="Camera">📷<small>Camera</small></button>
+   <button onclick="toggleAudioMessage()" aria-label="Voice message">🎙️<small>Voice</small></button>
+   <button onclick="toggleStickerTray()" aria-label="Stickers">😊<small>Stickers</small></button>
+   <button onclick="pickChatFile('video/*')" aria-label="Video">🎬<small>Video</small></button>
+  </div>
  </div>
  <div class="chat-audio-row"><button class="attach-main" id="audioMessageButton" onclick="toggleAudioMessage()">🎙️ Record voice message</button><span id="audioMessageStatus">Voice message preview</span></div>
  <input id="chatFilePicker" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.txt,.xlsx" hidden onchange="previewChatAttachment(event)">
