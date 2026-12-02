@@ -308,6 +308,18 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
    <button id="authSubmit" type="submit">Create account</button>
   </form>
   <button id="authSwitch" type="button">Already have an account? Sign in</button>
+  <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:#9a8ca3;font-size:12px"><span style="height:1px;background:#eee4f1;flex:1"></span>OR PHONE NUMBER<span style="height:1px;background:#eee4f1;flex:1"></span></div>
+  <div id="phoneAuthBox">
+   <label for="authPhone">Mobile number (include country code)</label>
+   <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+923001234567">
+   <div id="recaptcha-container" style="margin-top:12px"></div>
+   <button id="sendPhoneCode" type="button" style="width:100%;margin-top:12px;background:#fff0f7;color:#9c2869">Send verification code</button>
+   <div id="phoneCodeArea" hidden>
+    <label for="authPhoneCode">SMS verification code</label>
+    <input id="authPhoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code">
+    <button id="verifyPhoneCode" type="button" style="width:100%;margin-top:12px;background:linear-gradient(120deg,#6557df,#e56eaa);color:white">Verify and continue</button>
+   </div>
+  </div>
   <div id="authMessage" role="status"></div>
  </div>
 </div>
@@ -481,6 +493,34 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig)}catch(e){message('Firebase could not start: '+e.message);return}
  const auth=firebase.auth(),db=firebase.firestore();
  switchBtn.addEventListener('click',()=>setMode(!isRegister));
+ let phoneConfirmation=null,recaptchaVerifier=null;
+ const phoneInput=document.getElementById('authPhone'),sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
+ sendPhoneCode.addEventListener('click',async()=>{
+  const phone=phoneInput.value.trim();
+  if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){message('Enter a valid number with country code, for example +923001234567.');return}
+  sendPhoneCode.disabled=true;message('Preparing phone verification…');
+  try{
+   if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{}});
+   await recaptchaVerifier.render();
+   phoneConfirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
+   phoneCodeArea.hidden=false;message('Verification code sent by SMS. Enter the code below.');
+  }catch(err){message(err.message||'Could not send the SMS code.');if(recaptchaVerifier){try{recaptchaVerifier.clear()}catch(_){}recaptchaVerifier=null}}
+  finally{sendPhoneCode.disabled=false}
+ });
+ verifyPhoneCode.addEventListener('click',async()=>{
+  const code=document.getElementById('authPhoneCode').value.trim();
+  if(!phoneConfirmation||!code){message('Enter the SMS verification code first.');return}
+  verifyPhoneCode.disabled=true;message('Verifying phone number…');
+  try{
+   const credential=await phoneConfirmation.confirm(code),user=credential.user;
+   const displayName=user.displayName||document.getElementById('authName').value.trim()||'World Connect member';
+   if(!user.displayName)await user.updateProfile({displayName});
+   await db.collection('users').doc(user.uid).set({uid:user.uid,name:displayName,phoneNumber:user.phoneNumber||phoneInput.value.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});
+   await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:displayName,phoneNumber:user.phoneNumber||phoneInput.value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});
+   message('Phone verified. Welcome to World Connect!');
+  }catch(err){message(err.message||'Phone verification failed.')}
+  finally{verifyPhoneCode.disabled=false}
+ });
  form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;message('Please wait…');const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value,name=document.getElementById('authName').value.trim();try{let credential;if(isRegister){if(!name)throw new Error('Please enter your name.');credential=await auth.createUserWithEmailAndPassword(email,password);await credential.user.updateProfile({displayName:name});await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name,email,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});await db.collection('userProfiles').doc(credential.user.uid).set({uid:credential.user.uid,name,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true})}else{credential=await auth.signInWithEmailAndPassword(email,password);await db.collection('users').doc(credential.user.uid).set({uid:credential.user.uid,name:credential.user.displayName||'',email,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}}catch(err){message(err.message||'Something went wrong. Please try again.')}finally{submit.disabled=false}});
  auth.onAuthStateChanged(async user=>{if(!user){gate.hidden=false;shell.hidden=true;return}try{await db.collection('users').doc(user.uid).set({uid:user.uid,name:user.displayName||'',email:user.email||'',lastSeenAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await db.collection('userProfiles').doc(user.uid).set({uid:user.uid,name:user.displayName||'World Connect member',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),profileVisible:true},{merge:true});window.wcCurrentUser=user;window.wcChatDb=db;document.getElementById('signedInLabel').textContent='Welcome, '+(user.displayName||user.email||'member');gate.hidden=true;shell.hidden=false}catch(e){gate.hidden=false;shell.hidden=true;message('Your account signed in, but the profile database is not ready. Check Firestore rules in Firebase Console. '+e.message)}});
  document.getElementById('signOutButton').addEventListener('click',()=>auth.signOut());
