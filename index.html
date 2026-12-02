@@ -400,8 +400,7 @@ nav{z-index:25}
 <section class="media-studio camera-mode" id="mediaStudio">
  <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">✕ Close</button><h2>🌍 World Connect Camera</h2><button class="studio-btn secondary" onclick="flipCamera()">🔄</button></div>
  <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:52px">📸</div><strong>World Connect Camera</strong><p>Camera permission is needed to start.</p><button class="studio-btn" onclick="startCamera()">Open Camera</button></div></div>
- <button class="camera-message-shortcut" onclick="openCommunication('Messages')">💬<small style="display:block;font-size:10px">Messages</small></button>
- <div class="camera-side-tools"><button onclick="flipCamera()">🔄<small>Flip</small></button><button onclick="openCommunication('Messages')">💬<small>Chat</small></button><button onclick="chooseMedia()">🖼️<small>Gallery</small></button></div>
+ <div class="camera-side-tools"><button onclick="flipCamera()" aria-label="Flip camera">🔄<small>Flip</small></button><button onclick="chooseMedia()" aria-label="Open gallery">🖼️<small>Gallery</small></button></div>
  <div class="camera-bottom">
   <div class="filter-list">
    <button class="filter-chip active" onclick="setFilter('none',this)">✨ Original</button>
