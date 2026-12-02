@@ -263,7 +263,37 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-</head>
+
+<style>
+/* World Connect immersive camera: original pink/yellow interface */
+#mediaStudio.camera-mode{padding:0;background:#160f1b;color:#fff;overflow:hidden;display:none;flex-direction:column}
+#mediaStudio.camera-mode.open{display:flex}
+#mediaStudio.camera-mode .studio-head{position:absolute;z-index:4;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;margin:0;justify-content:space-between}
+#mediaStudio.camera-mode .studio-head h2{color:#fff;text-shadow:0 2px 8px #0008;font-size:17px}
+#mediaStudio.camera-mode .studio-head .studio-btn{background:#ffffff30;border:1px solid #ffffff80;color:#fff;backdrop-filter:blur(12px)}
+#mediaStudio.camera-mode .preview-wrap{position:absolute;inset:0;border-radius:0;min-height:100%;background:#17111c;box-shadow:none;display:block}
+#mediaStudio.camera-mode #cameraPreview{display:block;width:100%;height:100%;max-height:none;object-fit:cover}
+#mediaStudio.camera-mode #photoCanvas{width:100%;height:100%;max-height:none;object-fit:contain}
+#mediaStudio.camera-mode .preview-placeholder{position:absolute;inset:0;display:grid;align-content:center;background:linear-gradient(145deg,#372033,#17111c)}
+#mediaStudio.camera-mode .camera-side-tools{position:absolute;z-index:5;right:13px;top:38%;display:flex;flex-direction:column;gap:13px}
+#mediaStudio.camera-mode .camera-side-tools button{width:54px;min-height:54px;border:1px solid #ffffff9c;border-radius:19px;background:#ffffff30;color:white;font-size:22px;backdrop-filter:blur(12px);box-shadow:0 5px 16px #0003}
+#mediaStudio.camera-mode .camera-side-tools small{display:block;font-size:9px;font-weight:800;margin-top:2px}
+#mediaStudio.camera-mode .camera-bottom{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:12px 14px max(18px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#120d1beF 0%,#120d1bbd 65%,transparent 100%)}
+#mediaStudio.camera-mode .filter-list{gap:10px;padding:10px 0 15px;justify-content:flex-start}
+#mediaStudio.camera-mode .filter-chip{background:#ffffff28;border:1px solid #ffffff80;color:#fff;border-radius:22px;backdrop-filter:blur(10px);font-size:12px}
+#mediaStudio.camera-mode .filter-chip.active{background:linear-gradient(120deg,#f34b9b,#ffd84d);border-color:#fff;color:#54213e}
+#mediaStudio.camera-mode .camera-main-actions{display:flex;align-items:center;justify-content:space-around;gap:12px}
+#mediaStudio.camera-mode .camera-main-actions button{border:0;color:#fff;font-weight:800}
+#mediaStudio.camera-mode .camera-gallery{width:54px;height:54px;border-radius:17px;background:#ffffff35;border:1px solid #ffffff80;font-size:23px}
+#mediaStudio.camera-mode .camera-shutter{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#ff4ca2,#ffd84d);border:5px solid #fff!important;box-shadow:0 0 0 4px #ffffff55;font-size:28px}
+#mediaStudio.camera-mode .camera-record{width:54px;height:54px;border-radius:17px;background:#ffffff35;border:1px solid #ffffff80;font-size:21px}
+#mediaStudio.camera-mode #recordStatus{color:#ffe5a5;text-align:center;margin:5px 0;min-height:17px}
+#mediaStudio.camera-mode .studio-actions,#mediaStudio.camera-mode .studio-note,
+#mediaStudio.camera-mode #photoResult,#mediaStudio.camera-mode #videoResult,
+#mediaStudio.camera-mode #savePhotoButton,#mediaStudio.camera-mode #saveVideoButton{display:none!important}
+#mediaStudio.camera-mode .camera-message-shortcut{position:absolute;z-index:6;left:14px;top:45%;border:1px solid #fff9;border-radius:18px;padding:12px 10px;background:linear-gradient(145deg,#f04c9c,#ffd84d);color:#5c2145;font-weight:900;box-shadow:0 7px 20px #0004}
+@media(min-width:650px){#mediaStudio.camera-mode{max-width:600px;left:50%;right:auto;transform:translateX(-50%);width:100%;border-radius:25px;top:3vh;bottom:3vh;height:94vh}#mediaStudio.camera-mode .preview-wrap{border-radius:25px}}
+</style></head>
 <body>
 
 <div id="authGate">
@@ -316,17 +346,21 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <input id="storyPicker" type="file" accept="image/*,video/*" hidden onchange="createLocalStory(event)">
 <div class="story-viewer" id="storyViewer" onclick="closeStoryViewer()"><div class="story-card" id="storyCard" onclick="event.stopPropagation()"><button class="story-close" onclick="closeStoryViewer()">×</button><div class="story-caption" id="storyCaption">Your Story · Preview on this device</div></div></div>
 <div class="notice" id="privacyNotice">🔒 Your privacy matters. Live chat and story services will be connected as the platform backend is built.</div>
-<section class="media-studio" id="mediaStudio">
- <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">← Back</button><h2>🎨 World Connect Studio</h2></div>
- <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:48px">📸</div><strong>Your creative studio</strong><p>Start camera or choose a photo/video from your phone.</p></div></div>
- <div class="filter-list">
-  <button class="filter-chip active" onclick="setFilter('none',this)">Original</button><button class="filter-chip" onclick="setFilter('grayscale(1)',this)">B&W</button><button class="filter-chip" onclick="setFilter('sepia(.75)',this)">Vintage</button><button class="filter-chip" onclick="setFilter('saturate(1.8)',this)">Vivid</button><button class="filter-chip" onclick="setFilter('contrast(1.25) brightness(1.08)',this)">Bright</button><button class="filter-chip" onclick="setFilter('hue-rotate(35deg) saturate(1.3)',this)">Warm</button>
+<section class="media-studio camera-mode" id="mediaStudio">
+ <div class="studio-head"><button class="studio-btn secondary" onclick="closeStudio()">✕ Close</button><h2>🌍 World Connect Camera</h2><button class="studio-btn secondary" onclick="flipCamera()">🔄</button></div>
+ <div class="preview-wrap"><video id="cameraPreview" autoplay playsinline muted></video><canvas id="photoCanvas"></canvas><div class="preview-placeholder" id="previewPlaceholder"><div style="font-size:52px">📸</div><strong>World Connect Camera</strong><p>Camera permission is needed to start.</p><button class="studio-btn" onclick="startCamera()">Open Camera</button></div></div>
+ <button class="camera-message-shortcut" onclick="openCommunication('Messages')">💬<small style="display:block;font-size:10px">Messages</small></button>
+ <div class="camera-side-tools"><button onclick="flipCamera()">🔄<small>Flip</small></button><button onclick="openCommunication('Messages')">💬<small>Chat</small></button><button onclick="chooseMedia()">🖼️<small>Gallery</small></button></div>
+ <div class="camera-bottom">
+  <div class="filter-list">
+   <button class="filter-chip active" onclick="setFilter('none',this)">✨ Original</button><button class="filter-chip" onclick="setFilter('grayscale(1)',this)">⚫ B&W</button><button class="filter-chip" onclick="setFilter('sepia(.75)',this)">🌅 Vintage</button><button class="filter-chip" onclick="setFilter('saturate(1.8)',this)">🌈 Vivid</button><button class="filter-chip" onclick="setFilter('contrast(1.25) brightness(1.08)',this)">☀️ Bright</button><button class="filter-chip" onclick="setFilter('hue-rotate(35deg) saturate(1.3)',this)">💗 Warm</button>
+  </div>
+  <div class="camera-main-actions"><button class="camera-gallery" onclick="chooseMedia()">▧</button><button class="camera-shutter" onclick="takePhoto()" aria-label="Take photo">●</button><button class="camera-record" id="recordButton" onclick="toggleRecording()">🎥</button></div>
+  <input id="mediaPicker" type="file" accept="image/*,video/*" hidden onchange="loadChosenMedia(event)"><div id="recordStatus" role="status"></div>
+  <img id="photoResult" class="media-result" alt="Edited photo" hidden><video id="videoResult" class="media-result" controls playsinline hidden></video>
+  <button class="studio-btn" id="savePhotoButton" onclick="savePhoto()" disabled>Save Photo</button><button class="studio-btn" id="saveVideoButton" onclick="saveVideo()" disabled>Save Video</button>
+  <div class="studio-note">Filters are live preview effects. Camera access starts only after permission is granted.</div>
  </div>
- <div class="studio-actions"><button class="studio-btn" onclick="startCamera()">📷 Open Camera</button><button class="studio-btn secondary" onclick="chooseMedia()">🖼️ Choose Media</button><button class="studio-btn secondary" onclick="takePhoto()">✨ Take Photo</button><button class="studio-btn secondary" id="recordButton" onclick="toggleRecording()">🎥 Record Video</button></div>
- <input id="mediaPicker" type="file" accept="image/*,video/*" hidden onchange="loadChosenMedia(event)"><div id="recordStatus" role="status"></div>
- <img id="photoResult" class="media-result" alt="Edited photo" hidden><video id="videoResult" class="media-result" controls playsinline hidden></video>
- <div class="studio-actions"><button class="studio-btn" id="savePhotoButton" onclick="savePhoto()" disabled>⬇️ Save Photo</button><button class="studio-btn" id="saveVideoButton" onclick="saveVideo()" disabled>⬇️ Save Video</button></div>
- <div class="studio-note">Camera and microphone permissions are requested only when you tap Open Camera. Media is processed on this device. Saving downloads the file; on some Android phones you may need to move it from Downloads to Gallery.</div>
 </section>
 <section class="media-studio" id="communicationPanel">
  <div class="wc-chat-header">
@@ -371,7 +405,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 
 
 <script>
-let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null;
+let cameraStream=null,mediaRecorder=null,recordedChunks=[],currentFilter='none',photoBlob=null,videoBlob=null,selectedImage=null,cameraFacingMode='user';
 const el=id=>document.getElementById(id);
 let localStoryUrl=null,localStoryKind=null;
 function createLocalStory(event){const file=event.target.files&&event.target.files[0];if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){alert('Please choose a photo or video.');return}if(localStoryUrl)URL.revokeObjectURL(localStoryUrl);localStoryUrl=URL.createObjectURL(file);localStoryKind=file.type.startsWith('video/')?'video':'image';const first=document.querySelector('.story-add .avatar');first.innerHTML='';const thumb=localStoryKind==='image'?document.createElement('img'):document.createElement('span');if(localStoryKind==='image'){thumb.src=localStoryUrl;thumb.alt='Your selected story'}else{thumb.textContent='🎬'}first.appendChild(thumb);document.querySelector('.story-add').onclick=openMyStory;openMyStory();event.target.value=''}
@@ -385,12 +419,12 @@ function sendSticker(sticker){addChatBubble(sticker);el('stickerTray').hidden=tr
 function toggleStickerTray(){el('stickerTray').hidden=!el('stickerTray').hidden}
 async function toggleAudioMessage(){const btn=el('audioMessageButton');if(audioMessageRecorder&&audioMessageRecorder.state==='recording'){audioMessageRecorder.stop();btn.textContent='🎙️ Record voice message';return}try{audioMessageStream=await navigator.mediaDevices.getUserMedia({audio:true});audioMessageChunks=[];audioMessageRecorder=new MediaRecorder(audioMessageStream);audioMessageRecorder.ondataavailable=e=>{if(e.data.size)audioMessageChunks.push(e.data)};audioMessageRecorder.onstop=()=>{const blob=new Blob(audioMessageChunks,{type:audioMessageRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),audio=document.createElement('audio');audio.controls=true;audio.src=url;addChatBubble(audio);audioMessageStream.getTracks().forEach(t=>t.stop());el('audioMessageStatus').textContent='Voice recording ready · local preview'};audioMessageRecorder.start();btn.textContent='⏹ Stop recording';el('audioMessageStatus').textContent='Recording…'}catch(e){el('audioMessageStatus').textContent='Microphone permission needed or recording unavailable'}}
 function startCall(kind){const label=kind==='video'?'Video Call':'Voice Call';alert(label+' option is ready in the interface. Live calling needs secure user accounts, a call-signalling server, and WebRTC connection; this service is not connected yet.')}
-function openStudio(){el('mediaStudio').classList.add('open');el('communicationPanel').classList.remove('open')}
+function openStudio(){el('communicationPanel').classList.remove('open');el('mediaStudio').classList.add('open');startCamera()}
 function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
-function openCommunication(kind){el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
+function openCommunication(kind){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
 function closeCommunication(){el('communicationPanel').classList.remove('open')}
 function setFilter(f,b){currentFilter=f;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));el('cameraPreview').style.filter=f;if(selectedImage)renderSelectedImage()}
-async function startCamera(){try{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready. Choose a filter or take a photo.'}catch(e){el('recordStatus').textContent='Camera permission denied or camera unavailable. Allow camera access and retry.'}}
+async function startCamera(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera API unavailable');if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacingMode},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('cameraPreview').style.filter=currentFilter;el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready · choose a filter'}catch(e){el('previewPlaceholder').style.display='grid';el('recordStatus').textContent='Camera permission needed. Tap Open Camera and allow access.'}}\nasync function flipCamera(){cameraFacingMode=cameraFacingMode==='user'?'environment':'user';if(cameraStream)await startCamera()}
 function takePhoto(){const v=el('cameraPreview');if(!cameraStream||!v.videoWidth){el('recordStatus').textContent='First tap Open Camera.';return}const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=v.videoWidth;c.height=v.videoHeight;ctx.filter=currentFilter;ctx.translate(c.width,0);ctx.scale(-1,1);ctx.drawImage(v,0,0,c.width,c.height);ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';c.toBlob(b=>{if(!b)return;photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Photo ready. Tap Save Photo.'},'image/jpeg',.92)}
 function chooseMedia(){el('mediaPicker').click()}
 function loadChosenMedia(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(f.type.startsWith('image/')){selectedImage=f;renderSelectedImage()}else if(f.type.startsWith('video/')){videoBlob=f;el('videoResult').src=URL.createObjectURL(f);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordStatus').textContent='Video selected. Tap Save Video.'}else{el('recordStatus').textContent='Choose an image or video.'}e.target.value=''}
