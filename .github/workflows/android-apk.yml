@@ -51,7 +51,12 @@ jobs:
       - name: Prepare local web app
         run: |
           mkdir -p www
-          cp index.html manifest.json service-worker.js 192.png 512.png www/\n          mkdir -p www/intl-tel-input\n          cp node_modules/intl-tel-input/build/css/intlTelInput.css www/intl-tel-input/\n          cp node_modules/intl-tel-input/build/js/intlTelInput.min.js www/intl-tel-input/\n          cp node_modules/intl-tel-input/build/js/utils.js www/intl-tel-input/\n          cp -R node_modules/intl-tel-input/build/img www/intl-tel-input/
+          cp index.html manifest.json service-worker.js 192.png 512.png www/
+          mkdir -p www/intl-tel-input
+          cp node_modules/intl-tel-input/build/css/intlTelInput.css www/intl-tel-input/
+          cp node_modules/intl-tel-input/build/js/intlTelInput.min.js www/intl-tel-input/
+          cp node_modules/intl-tel-input/build/js/utils.js www/intl-tel-input/
+          cp -R node_modules/intl-tel-input/build/img www/intl-tel-input/
 
       - name: Generate Android project
         run: npx cap add android
