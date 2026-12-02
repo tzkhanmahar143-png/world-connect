@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffb6c9">
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
  <title>World Connect</title>
 <style>
 *{box-sizing:border-box}
@@ -263,6 +264,7 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
 
 <style>
 /* World Connect immersive camera: original pink/yellow interface */
@@ -310,8 +312,9 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
   <button id="authSwitch" type="button">Already have an account? Sign in</button>
   <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:#9a8ca3;font-size:12px"><span style="height:1px;background:#eee4f1;flex:1"></span>OR PHONE NUMBER<span style="height:1px;background:#eee4f1;flex:1"></span></div>
   <div id="phoneAuthBox">
-   <label for="authPhone">Mobile number (include country code)</label>
-   <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+923001234567">
+   <label for="authPhone">Mobile number</label>
+   <input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="3021234567" style="width:100%">
+   <small style="display:block;margin-top:6px;color:#8b7183">Select your country. Its calling code is added automatically.</small>
    <div id="recaptcha-container" style="margin-top:12px"></div>
    <button id="sendPhoneCode" type="button" style="width:100%;margin-top:12px;background:#fff0f7;color:#9c2869">Send verification code</button>
    <div id="phoneCodeArea" hidden>
@@ -494,10 +497,12 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
  const auth=firebase.auth(),db=firebase.firestore();
  switchBtn.addEventListener('click',()=>setMode(!isRegister));
  let phoneConfirmation=null,recaptchaVerifier=null;
- const phoneInput=document.getElementById('authPhone'),sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
+ const phoneInput=document.getElementById('authPhone');
+ const phoneIti=window.intlTelInput?window.intlTelInput(phoneInput,{initialCountry:'pk',separateDialCode:true,nationalMode:true,preferredCountries:['pk','us','gb','ae','sa','in'],autoPlaceholder:'aggressive'}):null;
+ const sendPhoneCode=document.getElementById('sendPhoneCode'),verifyPhoneCode=document.getElementById('verifyPhoneCode'),phoneCodeArea=document.getElementById('phoneCodeArea');
  sendPhoneCode.addEventListener('click',async()=>{
-  const phone=phoneInput.value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Enter a valid number with country code, for example +923001234567.');return}
+  const phone=phoneIti?phoneIti.getNumber():phoneInput.value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('Select your country and enter a valid mobile number.');return}
   sendPhoneCode.disabled=true;message('Preparing phone verification…');
   try{
    if(!recaptchaVerifier)recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal',callback:()=>{}});
