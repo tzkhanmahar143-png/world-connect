@@ -80,3 +80,38 @@ Not yet implemented as real multi-user services:
 - Physical message deletion requires TTL or a trusted scheduled cleanup.
 - A UI control or local preview is not evidence of a working multi-user feature.
 - Never publish a build as fully functional until the above acceptance tests pass.
+
+
+## Product reference review (2026-12-02)
+
+Reviewed public product information for Snapchat and WhatsApp. World Connect should implement equivalent user needs with its own visual identity and original code; it must not copy proprietary assets, branding, or private implementation details.
+
+### Snapchat-inspired experience
+- Camera-first creation flow with photo/video capture, front/back camera switch, creative filters, stickers, text, and effects.
+- Friends-first chat with photo/video snaps, voice notes, and audio/video calling.
+- Stories with friend audience controls, expiry, and a separate public discovery feed.
+- Optional location sharing only after explicit opt-in; default is off.
+- Profile and friendship management, including remove, block, and report.
+
+### WhatsApp-inspired communication
+- Reliable one-to-one and group text messaging.
+- Photo, video, document, sticker, and voice-message attachments.
+- Delivery/read state, message reply/forward/delete, and user-selected disappearing-message timers.
+- Voice/video calls with incoming-call notifications and group-call state.
+- Status updates with audience selection and 24-hour expiry.
+- Privacy controls for profile photo, about, last seen/online, read receipts, group invitations, and blocked accounts.
+
+### World Connect navigation target
+1. **Home** — people discovery, friend requests, suggested creators.
+2. **Chats** — conversation list, search, unread count, message requests.
+3. **Camera/Create** — camera opens quickly; capture, filters, stickers, text, gallery.
+4. **Stories** — friends' stories, own story, audience selector, expiry.
+5. **Profile** — profile edit, privacy, blocked users, account and help settings.
+
+### Implementation order and release gates
+- P0: Authentication reliability, private/public data separation, Firestore rules, abuse reporting and block enforcement.
+- P1: Real friend requests and conversation list; two-device text chat, delivery/read receipts, and 24-hour expiry.
+- P2: Firebase Storage media upload/download for photos, videos, documents, and voice notes; story publishing and expiry.
+- P3: WebRTC audio/video calling with authenticated signalling, TURN relay, incoming-call notifications, and two-network device tests.
+- P4: Native-quality beauty effects/face tracking, camera effects catalogue, group chat/calls, optional location/map, and creator discovery.
+- Release gate: no item is marked live until it passes tests with two separate user accounts on two physical devices. Never advertise local-only previews as sent or published content.
