@@ -511,21 +511,72 @@ function toggleStickerTray(){el('stickerTray').hidden=!el('stickerTray').hidden}
 async function toggleAudioMessage(){const btn=el('audioMessageButton');if(audioMessageRecorder&&audioMessageRecorder.state==='recording'){audioMessageRecorder.stop();btn.textContent='🎙️ Record voice message';return}try{audioMessageStream=await navigator.mediaDevices.getUserMedia({audio:true});audioMessageChunks=[];audioMessageRecorder=new MediaRecorder(audioMessageStream);audioMessageRecorder.ondataavailable=e=>{if(e.data.size)audioMessageChunks.push(e.data)};audioMessageRecorder.onstop=()=>{const blob=new Blob(audioMessageChunks,{type:audioMessageRecorder.mimeType||'audio/webm'}),url=URL.createObjectURL(blob),audio=document.createElement('audio');audio.controls=true;audio.src=url;addChatBubble(audio);audioMessageStream.getTracks().forEach(t=>t.stop());el('audioMessageStatus').textContent='Voice recording ready · local preview'};audioMessageRecorder.start();btn.textContent='⏹ Stop recording';el('audioMessageStatus').textContent='Recording…'}catch(e){el('audioMessageStatus').textContent='Microphone permission needed or recording unavailable'}}
 function startCall(kind){const label=kind==='video'?'Video Call':'Voice Call';alert(label+' option is ready in the interface. Live calling needs secure user accounts, a call-signalling server, and WebRTC connection; this service is not connected yet.')}
 function openStudio(){el('communicationPanel').classList.remove('open');el('mediaStudio').classList.add('open');startCamera()}
-function closeStudio(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
-function openCommunication(kind){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
+function closeStudio(){stopActiveRecording();if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('mediaStudio').classList.remove('open')}
+function openCommunication(kind){stopActiveRecording();if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}el('communicationTitle').textContent=kind;el('communicationHeading').textContent='World Connect '+kind;el('communicationPanel').classList.add('open');el('mediaStudio').classList.remove('open')}
 function closeCommunication(){el('communicationPanel').classList.remove('open')}
 function setFilter(f,b){currentFilter=f;document.querySelectorAll('.filter-chip').forEach(x=>x.classList.toggle('active',x===b));el('cameraPreview').style.filter=f;if(selectedImage)renderSelectedImage()}
 async function startCamera(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Camera API unavailable');if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacingMode},audio:true});el('cameraPreview').srcObject=cameraStream;el('cameraPreview').style.display='block';el('cameraPreview').style.filter=currentFilter;el('cameraPreview').style.transform=cameraFacingMode==='user'?'scaleX(-1)':'none';el('photoCanvas').style.display='none';el('previewPlaceholder').style.display='none';el('recordStatus').textContent='Camera ready · choose a filter'}catch(e){el('previewPlaceholder').style.display='grid';el('recordStatus').textContent='Camera permission needed. Tap Open Camera and allow access.'}}
-async function flipCamera(){cameraFacingMode=cameraFacingMode==='user'?'environment':'user';if(cameraStream)await startCamera()}
+async function flipCamera(){if(mediaRecorder&&mediaRecorder.state==='recording'){el('recordStatus').textContent='Recording stopped before switching camera.';stopActiveRecording()}cameraFacingMode=cameraFacingMode==='user'?'environment':'user';if(cameraStream)await startCamera()}
 function takePhoto(){const v=el('cameraPreview');if(!cameraStream||!v.videoWidth){el('recordStatus').textContent='First tap Open Camera.';return}const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=v.videoWidth;c.height=v.videoHeight;ctx.filter=currentFilter;if(cameraFacingMode==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(v,0,0,c.width,c.height);ctx.setTransform(1,0,0,1,0,0);ctx.filter='none';c.toBlob(b=>{if(!b)return;photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Photo ready. Tap Save Photo.'},'image/jpeg',.92)}
 function chooseMedia(){el('mediaPicker').click()}
 function loadChosenMedia(e){const f=e.target.files&&e.target.files[0];if(!f)return;if(f.type.startsWith('image/')){selectedImage=f;renderSelectedImage()}else if(f.type.startsWith('video/')){videoBlob=f;el('videoResult').src=URL.createObjectURL(f);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordStatus').textContent='Video selected. Tap Save Video.'}else{el('recordStatus').textContent='Choose an image or video.'}e.target.value=''}
 function renderSelectedImage(){if(!selectedImage)return;const img=new Image();img.onload=()=>{const c=el('photoCanvas'),ctx=c.getContext('2d');c.width=img.naturalWidth;c.height=img.naturalHeight;ctx.filter=currentFilter;ctx.drawImage(img,0,0,c.width,c.height);ctx.filter='none';c.style.display='block';el('cameraPreview').style.display='none';el('previewPlaceholder').style.display='none';c.toBlob(b=>{if(b){photoBlob=b;el('photoResult').src=URL.createObjectURL(b);el('photoResult').hidden=false;el('savePhotoButton').disabled=false;el('recordStatus').textContent='Filter applied. Tap Save Photo.'}},'image/jpeg',.92)};img.src=URL.createObjectURL(selectedImage)}
 function toggleRecording(){if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}startRecording()}
-function startRecording(){if(!cameraStream){el('recordStatus').textContent='First tap Open Camera.';return}try{const v=el('cameraPreview'),c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=v.videoWidth||720;c.height=v.videoHeight||1280;const stream=c.captureStream(24);cameraStream.getAudioTracks().forEach(t=>stream.addTrack(t));const draw=()=>{if(v.readyState>=2){ctx.save();ctx.filter=currentFilter;if(cameraFacingMode==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}ctx.drawImage(v,0,0,c.width,c.height);ctx.restore()}if(mediaRecorder&&mediaRecorder.state==='recording')requestAnimationFrame(draw)};const mime=['video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);recordedChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=()=>{videoBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'video/webm'});el('videoResult').src=URL.createObjectURL(videoBlob);el('videoResult').hidden=false;el('saveVideoButton').disabled=false;el('recordButton').textContent='🎥 Record Video';el('recordStatus').textContent='Video ready. Tap Save Video.';stream.getTracks().forEach(t=>t.stop())};mediaRecorder.start();draw();el('recordButton').textContent='⏹ Stop Recording';el('recordStatus').textContent='Recording… tap Stop Recording when finished.'}catch(e){el('recordStatus').textContent='Video recording is not supported by this browser.'}}
+function stopActiveRecording(){if(mediaRecorder&&mediaRecorder.state==='recording'){try{mediaRecorder.stop()}catch(e){}}}
+function startRecording(){
+ if(!cameraStream){el('recordStatus').textContent='First tap Open Camera.';return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){el('recordStatus').textContent='Video recording is not supported on this device/browser.';return}
+ const v=el('cameraPreview');
+ if(!v.videoWidth||!v.videoHeight){el('recordStatus').textContent='Camera is still starting. Please wait a moment.';return}
+ let stream=null;
+ try{
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  stream=c.captureStream(24);
+  cameraStream.getAudioTracks().forEach(t=>{if(t.readyState==='live')stream.addTrack(t.clone())});
+  const draw=()=>{
+   if(!mediaRecorder||mediaRecorder.state!=='recording')return;
+   if(v.readyState>=2){
+    ctx.save();ctx.filter=currentFilter;
+    if(cameraFacingMode==='user'){ctx.translate(c.width,0);ctx.scale(-1,1)}
+    ctx.drawImage(v,0,0,c.width,c.height);ctx.restore();
+   }
+   if(mediaRecorder&&mediaRecorder.state==='recording')requestAnimationFrame(draw);
+  };
+  const types=['video/mp4;codecs="avc1.424028,mp4a.40.2"','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+  const mime=types.find(t=>MediaRecorder.isTypeSupported(t));
+  mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:2500000}: {videoBitsPerSecond:2500000});
+  recordedChunks=[];
+  el('saveVideoButton').disabled=true;
+  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)recordedChunks.push(e.data)};
+  mediaRecorder.onerror=()=>{el('recordStatus').textContent='Recording failed. Please try again.';el('recordButton').textContent='🎥 Record Video';stream.getTracks().forEach(t=>t.stop());mediaRecorder=null};
+  mediaRecorder.onstop=()=>{
+   const type=mediaRecorder&&mediaRecorder.mimeType||mime||'video/webm';
+   videoBlob=new Blob(recordedChunks,{type});
+   if(videoBlob.size){
+    const url=URL.createObjectURL(videoBlob);
+    const preview=el('videoResult');preview.src=url;preview.hidden=false;
+    el('saveVideoButton').disabled=false;
+    el('recordStatus').textContent='Video ready ('+(videoBlob.size/1048576).toFixed(1)+' MB). Tap Save Video.';
+   }else{el('recordStatus').textContent='No video data was recorded. Please try again.'}
+   el('recordButton').textContent='🎥 Record Video';
+   stream.getTracks().forEach(t=>t.stop());
+   mediaRecorder=null;
+  };
+  mediaRecorder.start(1000);
+  draw();
+  el('recordButton').textContent='⏹ Stop Recording';
+  el('recordStatus').textContent='Recording… tap Stop Recording when finished.';
+ }catch(e){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  mediaRecorder=null;
+  el('recordButton').textContent='🎥 Record Video';
+  el('recordStatus').textContent='Could not start recording. Check camera/microphone permission and try again.';
+ }
+}
 function downloadMedia(blob,name){if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function savePhoto(){downloadMedia(photoBlob,'world-connect-photo.jpg')}
-function saveVideo(){downloadMedia(videoBlob,videoBlob&&videoBlob.type.includes('mp4')?'world-connect-video.mp4':'world-connect-video.webm')}
+function saveVideo(){const ext=videoBlob&&videoBlob.type.includes('mp4')?'mp4':'webm';downloadMedia(videoBlob,'world-connect-video.'+ext)}
 let chatAttachmentUrl=null;
 function pickChatFile(type,camera=false){const p=el('chatFilePicker');p.accept=type;if(camera)p.setAttribute('capture','environment');else p.removeAttribute('capture');p.click()}
 function previewChatAttachment(event){const f=event.target.files&&event.target.files[0],box=el('chatAttachmentPreview');if(!f)return;box.style.display='block';box.innerHTML='';const label=document.createElement('div');label.textContent='Selected: '+f.name+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';box.appendChild(label);if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=URL.createObjectURL(f);img.alt='Selected photo';box.appendChild(img);const bubbleImg=img.cloneNode();addChatBubble(bubbleImg)}else if(f.type.startsWith('video/')){const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;box.appendChild(v);addChatBubble('🎬 Video selected: '+f.name)}else{addChatBubble('📎 Document selected: '+f.name)}const note=document.createElement('div');note.style.marginTop='7px';note.textContent='Local preview only — this file has not been sent to another user.';box.appendChild(note);event.target.value=''}
