@@ -295,7 +295,26 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
 #mediaStudio.camera-mode #savePhotoButton,#mediaStudio.camera-mode #saveVideoButton{display:none!important}
 #mediaStudio.camera-mode .camera-message-shortcut{position:absolute;z-index:6;left:14px;top:45%;border:1px solid #fff9;border-radius:18px;padding:12px 10px;background:linear-gradient(145deg,#f04c9c,#ffd84d);color:#5c2145;font-weight:900;box-shadow:0 7px 20px #0004}
 @media(min-width:650px){#mediaStudio.camera-mode{max-width:600px;left:50%;right:auto;transform:translateX(-50%);width:100%;border-radius:25px;top:3vh;bottom:3vh;height:94vh}#mediaStudio.camera-mode .preview-wrap{border-radius:25px}}
-</style></head>
+</style>
+<style>
+#settingsPanel{display:none;position:fixed;inset:0;z-index:80;background:#f7f7ff;overflow:auto;padding:18px 16px 36px}
+#settingsPanel.open{display:block}
+.wc-settings-wrap{max-width:620px;margin:0 auto}
+.wc-settings-head{display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#f7f7ff;padding:8px 0 14px;z-index:2}
+.wc-settings-head h2{margin:0;flex:1;color:#24294b}
+.wc-settings-card{background:#fff;border:1px solid #e9e8f5;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #303b6c0a}
+.wc-settings-card h3{margin:0 0 12px;color:#5b4cc4;font-size:15px}
+.wc-setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #f0eff7}
+.wc-setting-row:first-of-type{border-top:0}
+.wc-setting-row label{font-size:14px;font-weight:650;color:#292d4c}
+.wc-setting-row small{display:block;color:#7b8198;font-size:11px;font-weight:400;margin-top:4px}
+.wc-setting-row input[type=checkbox]{width:22px;height:22px;accent-color:#6557df}
+.wc-setting-row input[type=text],.wc-setting-row select{max-width:48%;padding:10px;border:1px solid #e4e2f2;border-radius:10px;background:#fff;color:#292d4c}
+.wc-settings-action{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(120deg,#6257df,#9261e8);color:white;font-weight:800}
+.wc-settings-note{font-size:12px;color:#737b96;line-height:1.5}
+.wc-blocked-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #eee}
+</style>
+</head>
 <body>
 
 <div id="authGate">
@@ -415,8 +434,32 @@ nav button:nth-child(3) span{font-size:30px;margin:0}
  <button onclick="demo('Videos')"><span>▣</span>Videos</button>
  <button onclick="openStudio()"><span>＋</span>Create</button>
  <button onclick="openCommunication('Messages')"><span>☏</span>Chats</button>
- <button onclick="demo('Profile')"><span>♙</span>Profile</button>
+ <button onclick="openSettings()"><span>♙</span>Profile</button>
 </nav>
+
+<section id="settingsPanel" aria-label="Profile and privacy settings">
+ <div class="wc-settings-wrap">
+  <div class="wc-settings-head"><button class="studio-btn secondary" type="button" onclick="closeSettings()">‹ Back</button><h2>Profile & Settings</h2></div>
+  <div class="wc-settings-card"><h3>👤 Profile</h3>
+   <div class="wc-setting-row"><label for="wcProfileName">Display name</label><input id="wcProfileName" type="text" maxlength="40" placeholder="Your name"></div>
+   <button class="wc-settings-action" type="button" onclick="saveProfileName()">Save profile</button>
+  </div>
+  <div class="wc-settings-card"><h3>🔒 Privacy</h3>
+   <div class="wc-setting-row"><label for="wcDiscoverable">Show my profile in search<small>Turn off to hide your profile from member search.</small></label><input id="wcDiscoverable" type="checkbox" checked></div>
+   <p class="wc-settings-note">Your phone number and email are not displayed in public search profiles. More privacy controls will be enabled only when their server-side protections are ready.</p>
+   <button class="wc-settings-action" type="button" onclick="savePrivacySettings()">Save privacy settings</button>
+  </div>
+  <div class="wc-settings-card"><h3>🚫 Blocked accounts</h3>
+   <div id="wcBlockedList" class="wc-settings-note">Loading blocked accounts…</div>
+   <p class="wc-settings-note">Blocked accounts will be prevented from starting a new chat through World Connect.</p>
+  </div>
+  <div class="wc-settings-card"><h3>🛡️ Account safety</h3>
+   <p class="wc-settings-note">Sign out using the button at the top of the home screen. Account deletion, two-step verification, end-to-end encryption and device/session management are not yet enabled; they will not be shown as active until implemented and tested.</p>
+  </div>
+  <div id="wcSettingsStatus" class="wc-settings-note" role="status"></div>
+ </div>
+</section>
+
 
 
 <script>
@@ -600,6 +643,75 @@ function changeLanguage(lang){const t=worldTranslations[lang]||worldTranslations
   }catch(e){alert('Message not sent: '+e.message)}finally{input.disabled=false}
  };
  search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPeople,350)});
+})();
+</script>
+
+<script>
+(function(){
+ const byId=id=>document.getElementById(id);
+ const db=()=>window.wcChatDb,u=()=>window.wcCurrentUser;
+ const status=t=>{const n=byId('wcSettingsStatus');if(n)n.textContent=t};
+ window.openSettings=async function(){
+  const user=u();if(!user||!db()){alert('Please sign in first.');return}
+  byId('settingsPanel').classList.add('open');byId('wcProfileName').value=user.displayName||'';
+  status('Loading your privacy settings…');
+  try{
+   const [privateDoc,publicDoc,blocked]=await Promise.all([
+    db().collection('users').doc(user.uid).get(),
+    db().collection('userProfiles').doc(user.uid).get(),
+    db().collection('users').doc(user.uid).collection('blocked').get()
+   ]);
+   const priv=privateDoc.exists?privateDoc.data():{},pub=publicDoc.exists?publicDoc.data():{};
+   byId('wcDiscoverable').checked=pub.profileVisible!==false;
+   const list=byId('wcBlockedList');list.innerHTML='';
+   if(blocked.empty){list.textContent='You have not blocked anyone.'}
+   else blocked.forEach(doc=>{
+    const row=document.createElement('div');row.className='wc-blocked-item';
+    const name=document.createElement('span');name.textContent=doc.data().name||'Blocked account';
+    const btn=document.createElement('button');btn.type='button';btn.className='wc-settings-action';btn.textContent='Unblock';
+    btn.addEventListener('click',async()=>{try{await db().collection('users').doc(user.uid).collection('blocked').doc(doc.id).delete();row.remove();status('Account unblocked.')}catch(e){status('Could not unblock: '+e.message)}});
+    row.append(name,btn);list.appendChild(row);
+   });
+   status('Settings loaded.');
+  }catch(e){status('Could not load settings: '+e.message)}
+ };
+ window.closeSettings=()=>byId('settingsPanel').classList.remove('open');
+ window.savePrivacySettings=async function(){
+  const user=u();if(!user||!db())return;
+  const visible=byId('wcDiscoverable').checked;
+  try{
+   await db().collection('users').doc(user.uid).set({privacy:{discoverable:visible},updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db().collection('userProfiles').doc(user.uid).set({profileVisible:visible,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   status('Privacy settings saved. Search visibility is now '+(visible?'ON.':'OFF.'));
+  }catch(e){status('Could not save privacy settings: '+e.message)}
+ };
+ window.saveProfileName=async function(){
+  const user=u(),name=byId('wcProfileName').value.trim();if(!user||!db())return;
+  if(!name||name.length>40){status('Enter a name between 1 and 40 characters.');return}
+  try{
+   await user.updateProfile({displayName:name});
+   await db().collection('users').doc(user.uid).set({name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db().collection('userProfiles').doc(user.uid).set({name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   byId('signedInLabel').textContent='Welcome, '+name;status('Profile name updated.');
+  }catch(e){status('Could not update profile: '+e.message)}
+ };
+ window.wcBlockUser=async function(targetUid,targetName){
+  const user=u();if(!user||!db()||!targetUid||targetUid===user.uid)return;
+  if(!confirm('Block '+(targetName||'this account')+'? They will no longer be able to start a chat with you.'))return;
+  try{
+   await db().collection('users').doc(user.uid).collection('blocked').doc(targetUid).set({name:targetName||'World Connect member',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   status('Account blocked.');
+   if(byId('settingsPanel').classList.contains('open'))window.openSettings();
+   const p=window.wcActiveChat;if(p&&p.otherId===targetUid)document.getElementById('communicationPanel').classList.remove('open');
+  }catch(e){alert('Could not block account: '+e.message)}
+ };
+ window.wcReportUser=async function(targetUid,targetName){
+  const user=u();if(!user||!db()||!targetUid)return;
+  const reason=prompt('Why are you reporting this account? (spam, harassment, fake profile, other)');
+  if(!reason)return;
+  try{await db().collection('reports').add({reporterUid:user.uid,targetUid,reason:String(reason).slice(0,300),createdAt:firebase.firestore.FieldValue.serverTimestamp(),status:'new'});alert('Report submitted. Thank you.')}
+  catch(e){alert('Could not submit report: '+e.message)}
+ };
 })();
 </script>
 </body>
